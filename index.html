@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>나고야 3박 4일 손안의 여행 수첩</title>
+    <title>형민,윤정,다연,희진 나고야 여행 가이드</title>
 
     <!-- 가독성이 뛰어난 한국어 글꼴 프리텐다드 -->
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -35,11 +35,13 @@
             scrollbar-width: none;
         }
 
-        /* 일본 전통 문양 은은한 헤더 패턴 */
+        /* 상단 헤더 커스텀 배경 이미지 및 텍스트 가독성 오버레이 */
         .nagoya-header-bg {
             background-color: #192640;
-            background-image: radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 1px);
-            background-size: 18px 18px;
+            background-image: linear-gradient(rgba(25, 38, 64, 0.55), rgba(25, 38, 64, 0.75)), url('https://i.postimg.cc/CMPv8x1s/unnamed.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
 
         /* 지도 영역 높이 */
@@ -99,10 +101,10 @@
             <div class="inline-flex items-center justify-center gap-1.5 bg-amber-500/20 border border-amber-400/40 px-3 py-1 rounded-full text-[11px] font-bold text-amber-200 mb-2">
                 <span>2027년 1월 14일 목요일 ~ 1월 17일 일요일</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
-                나고야 3박 4일 <span class="text-amber-400">손안의 여행 수첩</span>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug drop-shadow-sm">
+                형민,윤정,다연,희진 <span class="text-amber-400">나고야 여행 가이드</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1">
+            <p class="text-xs text-slate-200 mt-1 drop-shadow-sm">
                 일정 · 로컬 숨은 명소 · 캠핑·위스키·쇼핑 · 친구 채팅까지 한 번에
             </p>
             <div class="mt-2.5 flex items-center justify-center gap-2 text-[11px] text-slate-300">

@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>나고야 3박 4일 손안의 여행 수첩</title>
+
+    <!-- 가독성이 뛰어난 한국어 글꼴 프리텐다드 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+    <!-- 테일윈드 디자인 도구 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 무료 일본 지도 연동 라이브러리 (리플릿) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <style>
+        /* 일본 나고야풍 한지 배경 및 가독성 최적화 */
+        body {
+            font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f7f3eb;
+            color: #1c2434;
+        }
+
+        /* 가로 스크롤바 숨김 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 일본 전통 문양 은은한 헤더 패턴 */
+        .nagoya-header-bg {
+            background-color: #192640;
+            background-image: radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+
+        /* 지도 영역 높이 */
+        #travel-map {
+            width: 100%;
+            height: 62vh;
+            min-height: 360px;
+            z-index: 10;
+            border-radius: 1.25rem;
+        }
+
+        /* 지도 팝업 스타일 */
+        .leaflet-popup-content-wrapper {
+            border-radius: 1rem;
+            padding: 4px;
+            font-family: "Pretendard Variable", Pretendard, sans-serif;
+        }
+        .leaflet-popup-content {
+            margin: 10px 12px;
+            text-align: center;
+            word-break: keep-all;
+        }
+
+        /* 현재 내 위치 파란 점 반짝임 */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            70% { transform: scale(2.3); opacity: 0; }
+            100% { transform: scale(2.3); opacity: 0; }
+        }
+        .user-location-pulse {
+            position: relative;
+            width: 16px;
+            height: 16px;
+            background-color: #2563eb;
+            border: 3px solid #ffffff;
+            border-radius: 9999px;
+            box-shadow: 0 0 10px rgba(37, 99, 235, 0.75);
+        }
+        .user-location-pulse::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background-color: rgba(37, 99, 235, 0.45);
+            animation: pulse-ring 1.8s infinite ease-out;
+        }
+    </style>
+</head>
+<body class="pb-24 antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- 상단 일본 나고야풍 헤더 -->
+    <header class="nagoya-header-bg text-white pt-6 pb-5 px-4 border-b-4 border-amber-500 shadow-md">
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="inline-flex items-center justify-center gap-1.5 bg-amber-500/20 border border-amber-400/40 px-3 py-1 rounded-full text-[11px] font-bold text-amber-200 mb-2">
+                <span>2027년 1월 14일 목요일 ~ 1월 17일 일요일</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+                나고야 3박 4일 <span class="text-amber-400">손안의 여행 수첩</span>
+            </h1>
+            <p class="text-xs text-slate-300 mt-1">
+                일정 · 로컬 숨은 명소 · 캠핑·위스키·쇼핑 · 친구 채팅까지 한 번에
+            </p>
+            <div class="mt-2.5 flex items-center justify-center gap-2 text-[11px] text-slate-300">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                <span id="sync-status-text">실시간 공유 연결 확인 중</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 탭 컨텐츠 영역 -->
+    <main class="max-w-3xl mx-auto px-3 sm:px-4 mt-4">
+
+        <!-- =============================================================== -->
+        <!-- 탭 1: 일정 및 맛집 (직사각 가로형 카드) -->
+        <!-- =============================================================== -->
+        <section id="tab-schedule" class="tab-panel space-y-3.5">
+
+            <!-- 일자 및 테마 선택 버튼 -->
+            <div class="bg-white rounded-2xl p-3 shadow-sm border border-amber-900/10 space-y-2.5">
+                <div id="day-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button type="button" data-day="all" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition">전체</button>
+                    <button type="button" data-day="1" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">1일차 (14일)</button>
+                    <button type="button" data-day="2" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">2일차 (15일)</button>
+                    <button type="button" data-day="3" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">3일차 (16일)</button>
+                    <button type="button" data-day="4" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">4일차 (17일)</button>
+                    <button type="button" data-day="local" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">로컬 숨은곳</button>
+                    <button type="button" data-day="extra" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">별도 맛집</button>
+                    <button type="button" data-day="shopping" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">쇼핑 (캠핑·위스키·브랜드)</button>
+                    <button type="button" data-day="hotel" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">추천 숙소</button>
+                    <button type="button" data-day="custom" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">친구 추가장소</button>
+                </div>
+
+                <!-- 카테고리 필터 버튼 -->
+                <div id="category-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100">
+                    <button type="button" data-cat="all" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">전체 분류</button>
+                    <button type="button" data-cat="음식" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">음식</button>
+                    <button type="button" data-cat="카페" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">카페</button>
+                    <button type="button" data-cat="주점" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">주점</button>
+                    <button type="button" data-cat="관광" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">관광</button>
+                    <button type="button" data-cat="명소" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">명소</button>
+                    <button type="button" data-cat="쇼핑" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">쇼핑</button>
+                    <button type="button" data-cat="숙소" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">숙소</button>
+                </div>
+
+                <!-- 정렬 버튼 -->
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span id="places-count-label" class="text-[11px] font-bold text-slate-500">총 0곳 표시</span>
+                    <div class="flex items-center gap-1.5">
+                        <button id="btn-sort-rating" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">평점 높은 순</button>
+                        <button id="btn-sort-default" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">일정 순서</button>
+                        <button id="btn-sort-distance" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">가까운 순</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 선택한 탭 요약 안내 -->
+            <div class="bg-[#fffaf0] border border-amber-300/70 rounded-2xl px-4 py-3 text-center">
+                <h2 id="day-summary-title" class="text-sm font-extrabold text-[#192640]">나고야 3박 4일 전체 핵심 코스</h2>
+                <p id="day-summary-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                    한국인 인기 맛집, 현지인 숨은 명소, 캠핑·위스키·명품 쇼핑까지 한눈에 확인하세요.
+                </p>
+            </div>
+
+            <!-- 직사각 가로형 카드 목록 컨테이너 -->
+            <div id="places-container" class="space-y-3">
+                <!-- 자바스크립트로 카드 렌더링 -->
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 탭 2: 나고야 실시간 위치 지도 -->
+        <!-- =============================================================== -->
+        <section id="tab-map" class="tab-panel hidden space-y-3">
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-amber-900/10 space-y-3">
+                <div class="text-center">
+                    <h2 class="text-base font-extrabold text-[#192640]">나고야 실시간 위치 지도</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">별도 인증 키 없이 바로 작동하며, 핀을 누르면 길찾기가 열립니다.</p>
+                </div>
+
+                <!-- 지도 컨트롤 버튼 -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-locate-me" type="button" class="py-2.5 px-3 rounded-xl bg-[#192640] hover:bg-slate-800 active:scale-95 text-white text-xs font-extrabold shadow-sm transition">
+                        내 현재 위치 찾기
+                    </button>
+                    <button id="btn-fit-all" type="button" class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 text-xs font-extrabold transition">
+                        선택 장소 한눈에 보기
+                    </button>
+                </div>
+
+                <!-- 현재 위치 안내 배너 -->
+                <div id="location-banner" class="hidden px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs text-center font-bold">
+                    현재 위치를 확인했습니다.
+                </div>
+
+                <!-- 실제 지도 렌더링 영역 -->
+                <div id="travel-map" class="border border-slate-200 shadow-inner"></div>
+
+                <!-- 핀 색상 범례 -->
+                <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] font-bold text-slate-600 pt-1">
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>음식</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>카페</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-700"></span>주점</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>관광·명소</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>쇼핑</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-700"></span>숙소</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 탭 3: 일본 지명·주소 자동 검색 장소 추가 -->
+        <!-- =============================================================== -->
+        <section id="tab-add" class="tab-panel hidden space-y-3.5">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 space-y-4">
+                <div class="text-center">
+                    <h2 class="text-base font-extrabold text-[#192640]">일본 장소 검색 및 자동 추가</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">가고 싶은 일본 가게 이름이나 주소를 검색하면 좌표가 자동으로 입력됩니다.</p>
+                </div>
+
+                <!-- 검색 입력창 -->
+                <div class="flex gap-2">
+                    <input id="search-place-input" type="text" placeholder="예: 나고야 이치란, 사카에 스시, 도쿄타워" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-[#192640]">
+                    <button id="btn-search-place" type="button" class="px-4 py-2.5 rounded-xl bg-[#b91c1c] hover:bg-red-800 active:scale-95 text-white text-xs font-extrabold transition shrink-0">
+                        장소 검색
+                    </button>
+                </div>
+
+                <!-- 검색 결과 목록 -->
+                <div id="search-results-box" class="hidden space-y-2 max-h-56 overflow-y-auto bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <!-- 검색 결과 렌더링 -->
+                </div>
+
+                <!-- 추가 폼 -->
+                <form id="add-place-form" class="space-y-3 pt-2 border-t border-slate-100">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">일차 선택</label>
+                            <select id="add-day" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                                <option value="custom">친구 추가장소</option>
+                                <option value="1">1일차 (14일)</option>
+                                <option value="2">2일차 (15일)</option>
+                                <option value="3">3일차 (16일)</option>
+                                <option value="4">4일차 (17일)</option>
+                                <option value="shopping">쇼핑 (캠핑·위스키·브랜드)</option>
+                                <option value="local">로컬 숨은곳</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">분류 선택</label>
+                            <select id="add-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                                <option value="음식">음식</option>
+                                <option value="카페">카페</option>
+                                <option value="주점">주점</option>
+                                <option value="쇼핑">쇼핑</option>
+                                <option value="관광">관광</option>
+                                <option value="명소">명소</option>
+                                <option value="숙소">숙소</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">장소 이름 (한국어)</label>
+                        <input id="add-name" type="text" required placeholder="검색 결과를 누르거나 직접 입력하세요" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">구글 검색 주소 (자동 입력됨)</label>
+                        <input id="add-address" type="text" required placeholder="일본 주소가 자동으로 채워집니다" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">위도 (자동)</label>
+                            <input id="add-lat" type="number" step="any" required placeholder="35.1709" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">경도 (자동)</label>
+                            <input id="add-lng" type="number" step="any" required placeholder="136.8815" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">추천 메뉴 및 예상 금액</label>
+                        <input id="add-recommend" type="text" placeholder="예: 돈코츠 라멘 약 1,200엔" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">간단한 메모 및 꿀팁</label>
+                        <input id="add-memo" type="text" placeholder="예: 밤 11시까지 영업, 현금 결제 추천" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-[#192640] hover:bg-slate-800 active:scale-95 text-amber-300 text-xs font-extrabold shadow-md transition">
+                        일정 및 지도에 바로 등록하기
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 탭 4: 친구들 단체 채팅방 (내 위치 바로 공유) -->
+        <!-- =============================================================== -->
+        <section id="tab-chat" class="tab-panel hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-amber-900/10 flex flex-col h-[70vh] min-h-[440px] overflow-hidden">
+                <!-- 채팅 상단 바 -->
+                <div class="p-3.5 bg-[#192640] text-white flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-amber-300">나고야 친구 단체 채팅방</h2>
+                        <p class="text-[11px] text-slate-300">쇼핑하다 흩어져도 내 위치를 바로 공유하세요.</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input id="chat-nickname" type="text" value="여행친구" maxlength="10" class="w-20 px-2 py-1 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-bold text-center focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- 메시지 표시 영역 -->
+                <div id="chat-messages" class="flex-1 p-3.5 overflow-y-auto space-y-2.5 bg-[#f9f6f0]">
+                    <div class="text-center text-[11px] text-slate-500 py-4">
+                        채팅을 입력하거나 아래 버튼으로 내 현재 위치를 친구에게 보내보세요.
+                    </div>
+                </div>
+
+                <!-- 입력 영역 -->
+                <div class="p-3 bg-white border-t border-slate-200 space-y-2">
+                    <button id="btn-share-my-loc" type="button" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 text-xs font-extrabold transition">
+                        내 현재 위치 채팅방에 바로 보내기
+                    </button>
+                    <form id="chat-form" class="flex gap-2">
+                        <input id="chat-input" type="text" placeholder="친구에게 보낼 메시지를 입력하세요" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-[#192640]">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#b91c1c] hover:bg-red-800 active:scale-95 text-white text-xs font-extrabold transition shrink-0">
+                            전송
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 탭 5: 여행 도구 (더치페이 정산, 환율, 일본어 카드, 꿀팁) -->
+        <!-- =============================================================== -->
+        <section id="tab-tools" class="tab-panel hidden space-y-4">
+
+            <!-- 친구들 정산(더치페이) 및 환율 계산기 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 space-y-3 text-center">
+                <h2 class="text-base font-extrabold text-[#192640]">친구 정산 및 환율 계산기</h2>
+                <p class="text-xs text-slate-500">식당이나 이자카야에서 나온 총 금액을 인원수로 바로 나눕니다.</p>
+
+                <div class="grid grid-cols-2 gap-2 text-left">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1 text-center">100엔당 환율 (원)</label>
+                        <input id="exchange-rate" type="number" value="930" class="w-full text-center font-bold text-xs bg-slate-50 border border-slate-200 rounded-xl py-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1 text-center">나눌 인원 수 (명)</label>
+                        <input id="split-people" type="number" value="2" min="1" class="w-full text-center font-bold text-xs bg-slate-50 border border-slate-200 rounded-xl py-2.5">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">총 결제 금액 (엔)</label>
+                    <input id="input-yen" type="number" placeholder="예: 8500" class="w-full text-center font-extrabold text-lg bg-white border-2 border-[#192640] rounded-xl py-2.5">
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-1.5">
+                    <button type="button" onclick="window.addYen(500)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">+500엔</button>
+                    <button type="button" onclick="window.addYen(1000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">+1,000엔</button>
+                    <button type="button" onclick="window.addYen(5000)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">+5,000엔</button>
+                    <button type="button" onclick="window.clearYen()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-xs font-bold text-rose-700">초기화</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div class="bg-[#192640] text-white rounded-xl p-3">
+                        <div class="text-[11px] text-slate-300">전체 한국 돈</div>
+                        <div id="output-total-krw" class="text-base font-extrabold text-amber-300 mt-0.5">0원</div>
+                    </div>
+                    <div class="bg-[#b91c1c] text-white rounded-xl p-3">
+                        <div class="text-[11px] text-red-100">1인당 정산 금액</div>
+                        <div id="output-per-person" class="text-base font-extrabold text-white mt-0.5">0원 (0엔)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 현지 필수 일본어 회화 카드 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 space-y-2.5 text-center">
+                <h2 class="text-base font-extrabold text-[#192640]">바로 보여주는 일본어 카드</h2>
+                <p class="text-xs text-slate-500">식당이나 쇼핑할 때 화면을 그대로 직원에게 보여주세요.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    <div class="p-3 rounded-xl bg-[#f9f6f0] border border-amber-900/10">
+                        <div class="text-[11px] font-bold text-[#b91c1c]">식당 입장 (2명 / 3명 / 4명)</div>
+                        <div class="text-base font-extrabold text-slate-900 mt-0.5">二人 / 三人 / 四人です</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">후타리 / 산닌 / 요닌 데스</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#f9f6f0] border border-amber-900/10">
+                        <div class="text-[11px] font-bold text-[#b91c1c]">한국어 메뉴판 있나요?</div>
+                        <div class="text-base font-extrabold text-slate-900 mt-0.5">韓国語メニューはありますか？</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">칸코쿠고 메뉴와 아리마스카?</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#f9f6f0] border border-amber-900/10">
+                        <div class="text-[11px] font-bold text-[#b91c1c]">면세 처리 가능한가요?</div>
+                        <div class="text-base font-extrabold text-slate-900 mt-0.5">免税できますか？</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">멘제이 데키마스카?</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#f9f6f0] border border-amber-900/10">
+                        <div class="text-[11px] font-bold text-[#b91c1c]">계산해 주세요</div>
+                        <div class="text-base font-extrabold text-slate-900 mt-0.5">お会計お願いします</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">오카이케이 오네가이시마스</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1월 나고야 핵심 꿀팁 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 space-y-2.5 text-center">
+                <h2 class="text-base font-extrabold text-[#192640]">1월 나고야 필수 여행 꿀팁</h2>
+                <div class="space-y-2 text-left text-xs leading-relaxed">
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/70">
+                        <div class="font-extrabold text-amber-950 mb-0.5">1. 주말 필수템 도니치 에코티켓 (620엔)</div>
+                        <p class="text-amber-900">1월 16일(토)과 17일(일)에는 지하철역 발매기에서 620엔짜리 하루 무제한 승차권을 꼭 구매하세요. 3번만 타도 이득이며 나고야성 할인도 받습니다.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-extrabold text-slate-900 mb-0.5">2. 위스키·캠핑 면세 쇼핑 여권 필수 지참</div>
+                        <p class="text-slate-700">알펜 나고야, 몽벨, 리커 마운틴, 빅카메라, 돈키호테는 5,500엔 이상 구매 시 면세가 적용되므로 실물 여권을 항상 챙겨 다니세요.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-50 border border-rose-200/70">
+                        <div class="font-extrabold text-rose-950 mb-0.5">3. 공항에서 나고야역 28분 직통 뮤스카이</div>
+                        <p class="text-rose-900">주부 국제공항에서 메이테쓰선 특급 열차 뮤스카이를 타면 나고야역까지 28분 만에 도착합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 모바일 하단 고정 5개 탭 네비게이션 바 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-amber-900/15 z-40 shadow-[0_-4px_18px_rgba(0,0,0,0.06)]">
+        <div class="max-w-3xl mx-auto grid grid-cols-5 py-2 px-1">
+            <button type="button" data-tab="tab-schedule" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                <span class="text-[11px] font-extrabold">일정·맛집</span>
+            </button>
+            <button type="button" data-tab="tab-map" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span class="text-[11px] font-extrabold">지도</span>
+            </button>
+            <button type="button" data-tab="tab-add" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                <span class="text-[11px] font-extrabold">장소추가</span>
+            </button>
+            <button type="button" data-tab="tab-chat" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                <span class="text-[11px] font-extrabold">친구채팅</span>
+            </button>
+            <button type="button" data-tab="tab-tools" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                <span class="text-[11px] font-extrabold">여행도구</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 알림 토스트 메시지 (브라우저 기본 경고창 대체) -->
+    <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+        <div id="toast-message" class="bg-[#192640] text-amber-300 border border-amber-400/50 text-xs font-bold px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap">
+            알림 메시지
+        </div>
+    </div>
+
+    <!-- 전체 애플리케이션 및 파이어베이스 실시간 공유 스크립트 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. 나고야 3박 4일 전체 데이터 (일정 17곳 + 로컬 숨은곳 6곳 + 별도 맛집 6곳 + 쇼핑 9곳 + 숙소 2곳)
+        // =========================================================================
+        const BASE_PLACES = [
+            // --- 1일차: 1월 14일 (목) ---
+            {
+                id: "day1-1",
+                day: "1",
+                dayLabel: "1일차 · 1월 14일",
+                time: "오후 1시",
+                category: "관광",
+                rating: 4.5,
+                name: "나고야역 도착 및 짐 보관",
+                jpName: "名古屋駅",
+                address: "愛知県名古屋市中村区名駅1-1-4",
+                lat: 35.1709,
+                lng: 136.8815,
+                cost: "공항 열차 약 1,430엔",
+                recommend: "공항 특급 열차 뮤스카이 탑승 후 숙소 체크인",
+                youtubeTip: "나고야역 금시계 앞에서 친구들과 출발 인증샷 찍고 짐 맡기기",
+                image: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day1-2",
+                day: "1",
+                dayLabel: "1일차 · 1월 14일",
+                time: "오후 2시 30분",
+                category: "음식",
+                rating: 4.5,
+                name: "야바톤 야바초 본점",
+                jpName: "矢場とん 矢場町本店",
+                address: "愛知県名古屋市中区大須3-6-18",
+                lat: 35.1633,
+                lng: 136.9065,
+                cost: "1인 약 1,900엔",
+                recommend: "철판 된장 돈까스(텟판 로스카츠) 정식",
+                youtubeTip: "뜨거운 철판 위 양배추에 붉은 된장 소스를 직접 부어주는 퍼포먼스가 최고 인기",
+                image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day1-3",
+                day: "1",
+                dayLabel: "1일차 · 1월 14일",
+                time: "오후 4시",
+                category: "명소",
+                rating: 4.4,
+                name: "오스 상점가와 오스 관음",
+                jpName: "大須商店街・大須観音",
+                address: "愛知県名古屋市中区大須2-21-47",
+                lat: 35.1597,
+                lng: 136.8995,
+                cost: "입장 무료 (간식 약 1,000엔)",
+                recommend: "가라아게, 와라비모찌, 빈티지 숍 구경",
+                youtubeTip: "지붕이 있어 1월 추위에도 따뜻하게 구경 가능하며 길거리 간식 투어 필수 코스",
+                image: "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day1-4",
+                day: "1",
+                dayLabel: "1일차 · 1월 14일",
+                time: "오후 6시 30분",
+                category: "명소",
+                rating: 4.5,
+                name: "오아시스 21과 미라이타워 야경",
+                jpName: "オアシス21・中部電力ミライタワー",
+                address: "愛知県名古屋市東区東桜1-11-1",
+                lat: 35.1708,
+                lng: 136.9094,
+                cost: "옥상 무료 / 전망대 1,300엔",
+                recommend: "물의 우주선 옥상에서 미라이타워 야경 촬영",
+                youtubeTip: "해 질 녘 옥상 물결 바닥에 비치는 타워 조명이 나고야 최고의 인생샷 포인트",
+                image: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day1-5",
+                day: "1",
+                dayLabel: "1일차 · 1월 14일",
+                time: "오후 8시",
+                category: "주점",
+                rating: 4.4,
+                name: "세카이노 야마짱 본점",
+                jpName: "世界の山ちゃん 本店",
+                address: "愛知県名古屋市中区栄4-9-6",
+                lat: 35.1669,
+                lng: 136.9114,
+                cost: "1인 약 2,000엔",
+                recommend: "환상의 닭날개 튀김(테바사키)과 생맥주",
+                youtubeTip: "매콤짭짤한 후추 맛 중독성이 강해 1인 2접시씩 시켜 맥주와 즐기는 것이 정석",
+                image: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // --- 2일차: 1월 15일 (금) ---
+            {
+                id: "day2-1",
+                day: "2",
+                dayLabel: "2일차 · 1월 15일",
+                time: "오전 9시",
+                category: "카페",
+                rating: 4.4,
+                name: "코메다 커피 사카에점",
+                jpName: "コメダ珈琲店 栄広小路店",
+                address: "愛知県名古屋市中区栄3-3-21",
+                lat: 35.1695,
+                lng: 136.9062,
+                cost: "1인 약 600엔",
+                recommend: "커피 주문 시 무료 제공되는 나고야식 팥 토스트",
+                youtubeTip: "오전 11시 전 음료 한 잔만 시켜도 두꺼운 식빵과 달콤한 팥앙금이 무료 제공",
+                image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day2-2",
+                day: "2",
+                dayLabel: "2일차 · 1월 15일",
+                time: "오전 10시 30분",
+                category: "관광",
+                rating: 4.5,
+                name: "나고야성과 긴샤치 요코초",
+                jpName: "名古屋城・金シャチ横丁",
+                address: "愛知県名古屋市中区本丸1-1",
+                lat: 35.1856,
+                lng: 136.8997,
+                cost: "성인 500엔",
+                recommend: "황금빛 혼마루 어전 관람과 금박 아이스크림",
+                youtubeTip: "눈부신 황금 벽화가 복원된 혼마루 어전 내부 관람은 절대 놓치지 말아야 할 필수 코스",
+                image: "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day2-3",
+                day: "2",
+                dayLabel: "2일차 · 1월 15일",
+                time: "오후 1시",
+                category: "음식",
+                rating: 4.7,
+                name: "아쓰타 호라이켄 마쓰자카야점",
+                jpName: "あつた蓬莱軒 松坂屋店",
+                address: "愛知県名古屋市中区栄3-30-8 松坂屋南館10F",
+                lat: 35.1647,
+                lng: 136.9082,
+                cost: "1인 약 4,600엔",
+                recommend: "150년 원조 숯불 장어덮밥(히쓰마부시)",
+                youtubeTip: "유튜브 평점 1위: 그냥 먹기, 파·와사비 비벼 먹기, 녹차 육수 말아 먹기 3단계 필수",
+                image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day2-4",
+                day: "2",
+                dayLabel: "2일차 · 1월 15일",
+                time: "오후 3시 30분",
+                category: "명소",
+                rating: 4.4,
+                name: "시케미치 전통 거리와 엔돈지 상점가",
+                jpName: "四間道・円頓寺商店街",
+                address: "愛知県名古屋市西区那古野1-36",
+                lat: 35.1757,
+                lng: 136.8913,
+                cost: "산책 무료",
+                recommend: "옛 일본 창고 골목 산책과 조용한 카페 투어",
+                youtubeTip: "관광객이 적어 일본 특유의 고즈넉한 감성 사진 찍기 가장 좋은 숨은 산책길",
+                image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day2-5",
+                day: "2",
+                dayLabel: "2일차 · 1월 15일",
+                time: "오후 6시 30분",
+                category: "명소",
+                rating: 4.6,
+                name: "미드랜드 스퀘어 스카이 프롬나드",
+                jpName: "ミッドランドスクエア スカイプロムナード",
+                address: "愛知県名古屋市中村区名駅4-7-1",
+                lat: 35.1702,
+                lng: 136.8851,
+                cost: "성인 1,000엔",
+                recommend: "46층 야외 전망대 360도 파노라마 야경",
+                youtubeTip: "저녁 7시 전후 매시 정각에 펼쳐지는 안개와 조명 쇼 시간에 맞춰 입장 추천",
+                image: "https://images.unsplash.com/photo-1513407030348-c983a97b98d8?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // --- 3일차: 1월 16일 (토) ---
+            {
+                id: "day3-1",
+                day: "3",
+                dayLabel: "3일차 · 1월 16일",
+                time: "오전 10시",
+                category: "관광",
+                rating: 4.6,
+                name: "아쓰타 신궁과 궁 기시멘",
+                jpName: "熱田神宮・宮きしめん",
+                address: "愛知県名古屋市熱田区神宮1-1-1",
+                lat: 35.1281,
+                lng: 136.9085,
+                cost: "입장 무료 / 기시멘 약 850엔",
+                recommend: "천년 삼나무 숲길 산책 후 경내 야외 납작우동",
+                youtubeTip: "겨울 아침 숲속 야외 테이블에서 먹는 따뜻한 납작우동(기시멘)이 압도적 인기",
+                image: "https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day3-2",
+                day: "3",
+                dayLabel: "3일차 · 1월 16일",
+                time: "오후 1시",
+                category: "관광",
+                rating: 4.5,
+                name: "도쿠가와엔 일본 전통 정원",
+                jpName: "徳川園",
+                address: "愛知県名古屋市東区徳川町1001",
+                lat: 35.1841,
+                lng: 136.9333,
+                cost: "성인 300엔",
+                recommend: "연못과 폭포, 1월 한정 겨울 모란꽃 감상",
+                youtubeTip: "1월에는 짚 지붕 아래 피어난 겨울 모란이 장관이며 도니치 에코티켓 할인 가능",
+                image: "https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day3-3",
+                day: "3",
+                dayLabel: "3일차 · 1월 16일",
+                time: "오후 3시 30분",
+                category: "쇼핑",
+                rating: 4.4,
+                name: "사카에 돈키호테와 파르코 백화점",
+                jpName: "ドン・キホーテ 栄本店",
+                address: "愛知県名古屋市中区錦3-17-15",
+                lat: 35.1692,
+                lng: 136.9068,
+                cost: "5,500엔 이상 면세 가능",
+                recommend: "곤약젤리, 동전 파스, 이치란 키트, 캐릭터 굿즈",
+                youtubeTip: "24시간 영업해 밤늦게 쇼핑하기 좋으며 바로 옆 파르코 캐릭터 매장까지 한 번에 정복",
+                image: "https://images.unsplash.com/photo-1554797589-7241bb691973?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day3-4",
+                day: "3",
+                dayLabel: "3일차 · 1월 16일",
+                time: "오후 6시 30분",
+                category: "음식",
+                rating: 4.5,
+                name: "미센 야바점",
+                jpName: "味仙 矢場店",
+                address: "愛知県名古屋市中区大須3-6-3",
+                lat: 35.1636,
+                lng: 136.9056,
+                cost: "1인 약 1,500엔",
+                recommend: "얼큰한 대만 라멘, 마늘 볶음밥, 청경채 볶음",
+                youtubeTip: "여행 3일 차 느끼함을 완벽히 날려주는 한국인 극찬 해장 맛집 (덜 맵게 주문 가능)",
+                image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // --- 4일차: 1월 17일 (일) ---
+            {
+                id: "day4-1",
+                day: "4",
+                dayLabel: "4일차 · 1월 17일",
+                time: "오전 9시",
+                category: "카페",
+                rating: 4.6,
+                name: "부초 커피",
+                jpName: "ブチョーコーヒー",
+                address: "愛知県名古屋市中村区名駅南1-10-9",
+                lat: 35.1667,
+                lng: 136.8860,
+                cost: "1인 약 1,100엔",
+                recommend: "수제 팥앙금과 콩가루 버터 반반 토스트",
+                youtubeTip: "유튜브 브런치 1위: 인절미 맛 콩가루 버터와 달지 않은 수제 팥의 환상 조합",
+                image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day4-2",
+                day: "4",
+                dayLabel: "4일차 · 1월 17일",
+                time: "오전 11시",
+                category: "명소",
+                rating: 4.5,
+                name: "노리타케의 숲과 대형 서점 포토존",
+                jpName: "ノリタケの森・イオンモール則武新町",
+                address: "愛知県名古屋市西区則武新町3-1-36",
+                lat: 35.1795,
+                lng: 136.8819,
+                cost: "입장 무료",
+                recommend: "붉은 벽돌 정원 산책, 거울 천장 대형 책장 촬영",
+                youtubeTip: "바로 옆 이온몰 1~2층 거울 천장 책장에서 인생 사진 남기고 출국 전 쇼핑까지",
+                image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "day4-3",
+                day: "4",
+                dayLabel: "4일차 · 1월 17일",
+                time: "오후 1시 30분",
+                category: "음식",
+                rating: 4.4,
+                name: "나고야역 에스카 지하상가",
+                jpName: "エスカ地下街",
+                address: "愛知県名古屋市中村区椿町6-9",
+                lat: 35.1706,
+                lng: 136.8794,
+                cost: "식사 및 선물 약 3,000엔",
+                recommend: "반카쿠 새우 전병(유카리), 우이로 떡, 마지막 식사",
+                youtubeTip: "나고야역 지하 직결이라 춥지 않게 마지막 식사와 새우 과자 선물을 한 번에 해결",
+                image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // --- 로컬 숨은 명소 및 현지인 찐맛집 (6곳) ---
+            {
+                id: "local-1",
+                day: "local",
+                dayLabel: "로컬 숨은 맛집",
+                time: "점심·저녁 추천",
+                category: "음식",
+                rating: 4.7,
+                name: "돈까스 라무치",
+                jpName: "みそかつ 味処 叶・らむちぃ",
+                address: "愛知県名古屋市中区栄3-15-6",
+                lat: 35.1671,
+                lng: 136.9076,
+                cost: "1인 약 1,800엔",
+                recommend: "파가 산더미처럼 올라간 파 된장 돈까스",
+                youtubeTip: "현지인 극찬: 야바톤보다 느끼함이 덜하고 알싸한 대파와 진한 된장 소스가 한국인 취향 저격",
+                image: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "local-2",
+                day: "local",
+                dayLabel: "로컬 110년 노포",
+                time: "점심·저녁 추천",
+                category: "음식",
+                rating: 4.6,
+                name: "이바쇼 본점",
+                jpName: "いば昇 本店",
+                address: "愛知県名古屋市中区錦3-13-22",
+                lat: 35.1704,
+                lng: 136.9047,
+                cost: "1인 약 4,200엔",
+                recommend: "단맛을 줄이고 담백하게 구운 전통 장어덮밥",
+                youtubeTip: "로컬 단골 성지: 호라이켄보다 덜 달고 깔끔한 숯불 향을 즐기는 현지 미식가들의 원픽",
+                image: "https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "local-3",
+                day: "local",
+                dayLabel: "로컬 60년 선술집",
+                time: "오후 5시 ~ 밤",
+                category: "주점",
+                rating: 4.6,
+                name: "논키야 서서 먹는 오뎅 술집",
+                jpName: "のんき屋",
+                address: "愛知県名古屋市西区名駅2-18-6",
+                lat: 35.1743,
+                lng: 136.8819,
+                cost: "1인 약 1,500엔",
+                recommend: "진한 붉은 된장 오뎅과 숯불 닭꼬치, 병맥주",
+                youtubeTip: "진짜 일본 드라마 감성: 나고야역 뒤편 골목에서 퇴근한 현지인들과 어깨 맞대고 먹는 꼬치",
+                image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "local-4",
+                day: "local",
+                dayLabel: "로컬 새벽·아침 시장",
+                time: "오전 7시 ~ 11시",
+                category: "음식",
+                rating: 4.5,
+                name: "야나기바시 중앙 수산시장",
+                jpName: "柳橋中央市場",
+                address: "愛知県名古屋市中村区名駅4-15-2",
+                lat: 35.1686,
+                lng: 136.8886,
+                cost: "해산물 덮밥 약 1,500엔",
+                recommend: "갓 썰어 올린 참치·연어 해산물 덮밥과 튀김",
+                youtubeTip: "나고야역 도보 5분 숨은 어시장: 관광객이 거의 없고 신선한 스시와 회덮밥이 압도적 가성비",
+                image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "local-5",
+                day: "local",
+                dayLabel: "로컬 줄 서는 빵집",
+                time: "오전 8시 ~ 오후",
+                category: "카페",
+                rating: 4.6,
+                name: "츠바메 빵과 우유",
+                jpName: "つばめパン＆Milk 名駅店",
+                address: "愛知県名古屋市中村区名駅4-26-25",
+                lat: 35.1680,
+                lng: 136.8855,
+                cost: "1인 약 950엔",
+                recommend: "포동포동한 오믈렛 샌드위치와 치즈 토스트",
+                youtubeTip: "현지인 아침 1등: 칼로 자르면 몽글몽글한 계란과 치즈가 흘러내리는 인생 오믈렛 토스트",
+                image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "local-6",
+                day: "local",
+                dayLabel: "로컬 감성 골목",
+                time: "오후 산책 추천",
+                category: "명소",
+                rating: 4.5,
+                name: "카쿠오잔 전통 골목과 닛타이절",
+                jpName: "覚王山参道・日泰寺",
+                address: "愛知県名古屋市千種区山門町2",
+                lat: 35.1670,
+                lng: 136.9540,
+                cost: "산책 무료",
+                recommend: "수제 과일 찹쌀떡, 로컬 소품 숍, 조용한 사찰",
+                youtubeTip: "사카에에서 지하철 10분 거리로 아기자기한 공방과 디저트 가게가 모여 있는 현지인 데이트 코스",
+                image: "https://images.unsplash.com/photo-1526481280693-3bfa7568e0f3?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // --- 별도 추천 인기 맛집 (6곳) ---
+            {
+                id: "extra-1",
+                day: "extra",
+                dayLabel: "별도 추천 맛집",
+                time: "언제든 방문 추천",
+                category: "음식",
+                rating: 4.6,
+                name: "마루야 혼텐 나고야역점",
+                jpName: "まるや本店 名駅店",
+                address: "愛知県名古屋市中村区名駅1-2-1 名鉄百貨店9F",
+                lat: 35.1696,
+                lng: 136.8832,
+                cost: "1인 약 4,500엔",
+                recommend: "바삭함이 살아있는 장어덮밥(히쓰마부시)",
+                youtubeTip: "호라이켄과 쌍벽을 이루는 맛집으로 껍질이 더욱 바삭해 한국인 재방문율 최상위",
+                image: "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "extra-2",
+                day: "extra",
+                dayLabel: "별도 추천 맛집",
+                time: "점심·저녁 추천",
+                category: "음식",
+                rating: 4.6,
+                name: "멘야 하나비 사카에점",
+                jpName: "麺屋はなび 栄店",
+                address: "愛知県名古屋市中区栄4-12-22",
+                lat: 35.1660,
+                lng: 136.9090,
+                cost: "1인 약 1,100엔",
+                recommend: "세상 최초 원조 대만 비빔 라멘(타이완 마제소바)",
+                youtubeTip: "면을 다 먹고 남은 양념에 무료로 주는 작은 밥(오이메시)을 꼭 비벼 먹어야 완성",
+                image: "https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "extra-3",
+                day: "extra",
+                dayLabel: "별도 추천 맛집",
+                time: "추운 날 강추",
+                category: "음식",
+                rating: 4.5,
+                name: "야마모토야 소혼케 본가",
+                jpName: "山本屋総本家 本家",
+                address: "愛知県名古屋市中区栄3-12-19",
+                lat: 35.1674,
+                lng: 136.9064,
+                cost: "1인 약 1,600엔",
+                recommend: "뚝배기 된장 우동(미소니코미 우동)과 공깃밥",
+                youtubeTip: "구멍 없는 뚝배기 뚜껑에 우동을 덜어 식혀 먹는 것이 나고야 현지인 전통 방식",
+                image: "https://images.unsplash.com/photo-1618841557871-b4664fbf0cb3?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "extra-4",
+                day: "extra",
+                dayLabel: "별도 추천 주점",
+                time: "저녁 야식 추천",
+                category: "주점",
+                rating: 4.5,
+                name: "후라이보 사카에점",
+                jpName: "風来坊 栄店",
+                address: "愛知県名古屋市中区栄4-6-1",
+                lat: 35.1683,
+                lng: 136.9049,
+                cost: "1인 약 2,200엔",
+                recommend: "달콤짭짤한 원조 간장 닭날개 튀김(테바사키)",
+                youtubeTip: "야마짱이 매콤한 후추 맛이라면 후라이보는 달콤짭짤한 간장 양념이라 호불호 없음",
+                image: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "extra-5",
+                day: "extra",
+                dayLabel: "별도 추천 카페",
+                time: "디저트 추천",
+                category: "카페",
+                rating: 4.7,
+                name: "하브스 사카에 본점",
+                jpName: "ハーブス 栄本店",
+                address: "愛知県名古屋市中区錦3-6-17",
+                lat: 35.1712,
+                lng: 136.9066,
+                cost: "케이크 1조각 약 980엔",
+                recommend: "제철 과일이 듬뿍 들어간 밀크레이프 케이크",
+                youtubeTip: "일본 전국에서 줄 서는 하브스의 진짜 시작점이 바로 나고야 사카에 본점입니다",
+                image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "extra-6",
+                day: "extra",
+                dayLabel: "별도 추천 카페",
+                time: "아침·오후 추천",
+                category: "카페",
+                rating: 4.5,
+                name: "카코 하나구루마 본점",
+                jpName: "コーヒーハウスかこ 花車本店",
+                address: "愛知県名古屋市中村区名駅5-16-17",
+                lat: 35.1726,
+                lng: 136.8902,
+                cost: "1인 약 1,000엔",
+                recommend: "팥앙금, 생크림, 수제 잼 4종 샹티루즈 토스트",
+                youtubeTip: "4등분 식빵 위에 알록달록한 수제 과일 잼과 생크림이 올라간 비주얼 끝판왕 카페",
+                image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // --- 쇼핑: 캠핑·아웃도어, 위스키 샵, 유명 브랜드, 돈키호테 (9곳) ---
+            {
+                id: "shop-1",
+                day: "shopping",
+                dayLabel: "쇼핑 · 캠핑·아웃도어",
+                time: "오전 10시 ~ 오후 8시",
+                category: "쇼핑",
+                rating: 4.7,
+                name: "알펜 나고야 (일본 최대급 캠핑·스포츠)",
+                jpName: "Alpen NAGOYA",
+                address: "愛知県名古屋市中区栄3-18-1 ナディアパークB1F-5F",
+                lat: 35.1662,
+                lng: 136.9063,
+                cost: "5,500엔 이상 면세 가능",
+                recommend: "스노우피크, 콜맨, 도드, 노스페이스 캠핑 장비 총집합",
+                youtubeTip: "유튜브 캠핑 성지: 지하 1층부터 5층까지 초대형 규모이며 한국보다 저렴한 캠핑 용품 천국",
+                image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "shop-2",
+                day: "shopping",
+                dayLabel: "쇼핑 · 캠핑·아웃도어",
+                time: "오전 10시 ~ 오후 8시",
+                category: "쇼핑",
+                rating: 4.6,
+                name: "몽벨 나고야 사카에점",
+                jpName: "モンベル 名古屋栄店",
+                address: "愛知県名古屋市中区栄3-15-33 栄ガスビル2F",
+                lat: 35.1672,
+                lng: 136.9081,
+                cost: "한국 대비 약 30~40% 저렴",
+                recommend: "경량 패딩, 우산, 백팩, 캠핑 침낭과 티타늄 컵",
+                youtubeTip: "한국인 필수 쇼핑 코스: 사카에 중심가라 접근성이 최고이며 겨울 경량 패딩과 우산 강력 추천",
+                image: "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "shop-3",
+                day: "shopping",
+                dayLabel: "쇼핑 · 캠핑·아웃도어",
+                time: "오전 11시 ~ 오후 7시",
+                category: "쇼핑",
+                rating: 4.5,
+                name: "파타고니아 나고야 직영점",
+                jpName: "パタゴニア 名古屋",
+                address: "愛知県名古屋市中区丸の内3-18-22",
+                lat: 35.1743,
+                lng: 136.9044,
+                cost: "엔화 환율 혜택 적용",
+                recommend: "레트로 플리스 자켓, 신칠라, 배기스, 아웃도어 모자",
+                youtubeTip: "사카에에서 걸어갈 수 있으며 일본 직영점 전용 컬러와 넉넉한 사이즈 재고 확인 가능",
+                image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "shop-4",
+                day: "shopping",
+                dayLabel: "쇼핑 · 위스키 전문점",
+                time: "오후 1시 ~ 자정",
+                category: "쇼핑",
+                rating: 4.7,
+                name: "리커 마운틴 나고야 니시키점",
+                jpName: "リカーマウンテン 錦3丁目店",
+                address: "愛知県名古屋市中区錦3-14-21",
+                lat: 35.1711,
+                lng: 136.9056,
+                cost: "면세 가능 (5,500엔 이상)",
+                recommend: "야마자키, 하쿠슈, 히비키, 요이치, 희귀 버번 및 미니어처",
+                youtubeTip: "유튜브 위스키 성지: 사카에 번화가 중심이라 밤늦게까지 열려 있으며 시음용 미니어처 다양",
+                image: "https://images.unsplash.com/photo-1527281400683-1aae777175f8?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "shop-5",
+                day: "shopping",
+                dayLabel: "쇼핑 · 위스키·가전",
+                time: "오전 10시 ~ 오후 9시",
+                category: "쇼핑",
+                rating: 4.6,
+                name: "빅카메라 나고야역 서점 주류 코너",
+                jpName: "ビックカメラ 名古屋駅西店 お酒コーナー",
+                address: "愛知県名古屋市中村区椿町6-9",
+                lat: 35.1704,
+                lng: 136.8789,
+                cost: "면세 10% + 주류 할인 쿠폰 적용",
+                recommend: "산토리 가쿠빈, 치타, 닷사이 사케, 인기 위스키 정가 구매",
+                youtubeTip: "나고야역 바로 앞이라 출국 전 들르기 최고이며 정가 판매 위주라 바가지 걱정 없음",
+                image: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "shop-6",
+                day: "shopping",
+                dayLabel: "쇼핑 · 유명 브랜드",
+                time: "오전 11시 ~ 오후 9시",
+                category: "쇼핑",
+                rating: 4.6,
+                name: "사카에 라시크와 마쓰자카야 명품 거리",
+                jpName: "ラシック・松坂屋名古屋店",
+                address: "愛知県名古屋市中区栄3-6-1",
+                lat: 35.1669,
+                lng: 136.9082,
+                cost: "면세 및 백화점 게스트 할인 가능",
+                recommend: "노스페이스, 포터, 유나이티드 애로우즈, 샤넬, 루이비통, 에르메스",
+                youtubeTip: "라시크에서 트렌디한 일본 패션과 라이프스타일 브랜드를 보고 마쓰자카야 명품까지 한 번에",
+                image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "shop-7",
+                day: "shopping",
+                dayLabel: "쇼핑 · 유명 브랜드",
+                time: "오전 10시 ~ 오후 8시",
+                category: "쇼핑",
+                rating: 4.6,
+                name: "제이알 나고야 다카시마야와 게이트타워몰",
+                jpName: "JR名古屋タカシマヤ・ゲートタワーモール",
+                address: "愛知県名古屋市中村区名駅1-1-4",
+                lat: 35.1714,
+                lng: 136.8825,
+                cost: "면세 및 게스트 카드 할인 가능",
+                recommend: "꼼데가르송, 바오바오, 아페쎄, 오니츠카타이거, 유명 화장품",
+                youtubeTip: "나고야역 직결이라 추운 1월에 실내에서 꼼데가르송과 인기 브랜드를 가장 편하게 쇼핑",
+                image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "shop-8",
+                day: "shopping",
+                dayLabel: "쇼핑 · 스트리트 패션",
+                time: "오전 11시 ~ 오후 8시",
+                category: "쇼핑",
+                rating: 4.5,
+                name: "사카에 빔즈와 스트리트 패션 거리",
+                jpName: "ビームス 名古屋・栄ファッション通り",
+                address: "愛知県名古屋市中区栄3-29-1 名古屋パルコ南館1F",
+                lat: 35.1639,
+                lng: 136.9078,
+                cost: "면세 가능 (매장별 확인)",
+                recommend: "빔즈, 슈프림, 스투시, 휴먼메이드, 일본 편집숍",
+                youtubeTip: "파르코 주변 골목에 일본 감성 편집숍과 스트리트 유명 브랜드 매장이 촘촘히 모여 있음",
+                image: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "shop-9",
+                day: "shopping",
+                dayLabel: "쇼핑 · 대형 돈키호테",
+                time: "오전 10시 ~ 오전 5시",
+                category: "쇼핑",
+                rating: 4.5,
+                name: "돈키호테 나야바시점 (쾌적한 대형 지점)",
+                jpName: "MEGAドン・キホーテUNY 納屋橋店",
+                address: "愛知県名古屋市中区栄1-2-49",
+                lat: 35.1684,
+                lng: 136.8935,
+                cost: "5,500엔 이상 면세 + 쿠폰 할인",
+                recommend: "위스키·사케 코너, 일본 과자, 의약품, 화장품 대량 구매",
+                youtubeTip: "사카에 본점보다 통로가 훨씬 넓고 면세 계산 줄이 짧아 쾌적하게 대량 쇼핑하기 최고",
+                image: "https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // --- 추천 숙소 및 밤 산책 (2곳) ---
+            {
+                id: "hotel-1",
+                day: "hotel",
+                dayLabel: "추천 숙소 · 가성비 최고",
+                time: "체크인 오후 2시",
+                category: "숙소",
+                rating: 4.6,
+                name: "베셀 호텔 캄파나 나고야",
+                jpName: "ベッセルホテルカンパーナ名古屋",
+                address: "愛知県名古屋市中村区名駅2-30-7",
+                lat: 35.1748,
+                lng: 136.8789,
+                cost: "1박 약 11만~16만 원",
+                recommend: "투숙객 무료 대욕장·사우나, 나고야 명물 조식",
+                youtubeTip: "밤 즐기기: 도보 5분 대형 편의점과 나고야역 심야 라멘집, 저녁 대욕장 후 무료 웰컴 드링크",
+                image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "hotel-2",
+                day: "hotel",
+                dayLabel: "추천 숙소 · 위치·노천탕 최상",
+                time: "체크인 오후 3시",
+                category: "숙소",
+                rating: 4.7,
+                name: "니시테츠 호텔 크룸 나고야",
+                jpName: "西鉄ホテル クルーム 名古屋",
+                address: "愛知県名古屋市中区錦3-4-3",
+                lat: 35.1745,
+                lng: 136.9073,
+                cost: "1박 약 14만~20만 원",
+                recommend: "최상층 노천탕 대욕장, 사카에 중심가 도보 이동",
+                youtubeTip: "밤 즐기기: 바로 앞 미라이타워 야경 산책, 24시간 돈키호테 심야 쇼핑, 닭날개 포장 후 노천탕",
+                image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=500&q=80"
+            }
+        ];
+
+        // 일차 및 테마별 요약 문구
+        const DAY_SUMMARIES = {
+            all: {
+                title: "나고야 3박 4일 전체 핵심 코스",
+                desc: "일정표, 로컬 숨은 명소, 별도 맛집, 캠핑·위스키·명품 쇼핑, 추천 숙소까지 한눈에 확인하세요."
+            },
+            "1": {
+                title: "1일차 · 1월 14일 목요일 (도착 및 사카에 핵심 투어)",
+                desc: "나고야역 도착 후 원조 된장 돈까스, 오스 상점가, 미라이타워 야경, 닭날개 튀김으로 이어집니다."
+            },
+            "2": {
+                title: "2일차 · 1월 15일 금요일 (나고야성 · 원조 장어덮밥 · 야경)",
+                desc: "나고야식 무료 팥 토스트 아침 후 나고야성과 호라이켄 장어덮밥, 전통 골목과 46층 전망대를 즐깁니다."
+            },
+            "3": {
+                title: "3일차 · 1월 16일 토요일 (도니치 에코티켓 · 신궁과 쇼핑)",
+                desc: "주말 620엔 무제한 패스로 아쓰타 신궁, 도쿠가와엔 정원, 돈키호테 쇼핑, 얼큰한 대만 라멘을 정복합니다."
+            },
+            "4": {
+                title: "4일차 · 1월 17일 일요일 (인생 팥 토스트 · 노리타케 · 귀국)",
+                desc: "부초 커피 팥 토스트와 붉은 벽돌 정원, 대형 서점 포토존, 나고야역 지하상가 선물 쇼핑 후 귀국합니다."
+            },
+            local: {
+                title: "현지인들만 아는 진짜 숨은 로컬 명소",
+                desc: "관광객으로 붐비는 곳을 피해 나고야 토박이들이 줄 서서 먹는 노포와 시장, 감성 골목 6곳입니다."
+            },
+            extra: {
+                title: "일정 외 별도 추천 고평점 맛집 및 카페",
+                desc: "일정 중 대기가 길거나 시간이 남을 때 바로 대체하기 좋은 한국인 평점 최상위 원조 가게들입니다."
+            },
+            shopping: {
+                title: "나고야 핵심 쇼핑 (캠핑·아웃도어 · 위스키 · 유명 브랜드 · 돈키호테)",
+                desc: "알펜 나고야, 몽벨, 파타고니아부터 리커 마운틴·빅카메라 위스키, 사카에 명품 거리, 대형 돈키호테까지 모았습니다."
+            },
+            hotel: {
+                title: "나고야 추천 숙소 및 밤 산책 코스",
+                desc: "겨울 여행의 피로를 씻어줄 대욕장과 노천탕이 완비된 인기 숙소 2곳과 밤 즐기기 팁입니다."
+            },
+            custom: {
+                title: "친구들이 직접 검색해 추가한 장소",
+                desc: "하단 장소추가 탭에서 일본 지명을 검색해 등록한 장소들이 이곳과 지도에 실시간으로 공유됩니다."
+            }
+        };
+
+        // 카테고리별 지도 핀 및 배지 색상
+        const CATEGORY_COLORS = {
+            "음식": "#be123c",
+            "카페": "#d97706",
+            "주점": "#7e22ce",
+            "관광": "#047857",
+            "명소": "#0f766e",
+            "쇼핑": "#0284c7",
+            "숙소": "#4338ca"
+        };
+
+        // =========================================================================
+        // 2. 앱 전역 상태 변수
+        // =========================================================================
+        const state = {
+            activeTab: "tab-schedule",
+            selectedDay: "all",
+            selectedCategory: "all",
+            sortBy: "rating", // rating, default, distance
+            userLocation: null,
+            customPlaces: [],
+            chatMessages: []
+        };
+
+        let map = null;
+        let markersMap = new Map();
+        let userMarker = null;
+
+        // 파이어베이스 관련 변수
+        let db = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== "undefined" ? __app_id : "nagoya-friends-2027";
+
+        // * 깃허브 페이지에 직접 올리실 경우 아래 값에 본인 파이어베이스 설정을 넣으시면 친구들과 실시간 연동됩니다.
+        const manualFirebaseConfig = null;
+
+        // =========================================================================
+        // 3. 파이어베이스 실시간 공유 연동 (친구 추가 장소 + 단체 채팅)
+        // =========================================================================
+        async function initFirebase() {
+            const dotEl = document.getElementById("sync-dot");
+            const textEl = document.getElementById("sync-status-text");
+
+            try {
+                let firebaseConfig = null;
+                if (typeof __firebase_config !== "undefined" && __firebase_config) {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                } else if (manualFirebaseConfig) {
+                    firebaseConfig = manualFirebaseConfig;
+                }
+
+                if (!firebaseConfig) {
+                    dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
+                    textEl.textContent = "단독 실행 모드 (파이어베이스 키 연동 시 친구 실시간 공유)";
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                // 인증 먼저 완료 후 데이터 구독
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                // 공용 경로 1: 친구들이 추가한 장소 실시간 구독
+                const placesCol = collection(db, "artifacts", appId, "public", "data", "shared_places");
+                onSnapshot(
+                    placesCol,
+                    (snap) => {
+                        const list = [];
+                        snap.forEach((docSnap) => {
+                            list.push({ id: "custom-" + docSnap.id, ...docSnap.data() });
+                        });
+                        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        state.customPlaces = list;
+                        renderAll();
+                    },
+                    (err) => {
+                        console.error("추가 장소 동기화 오류:", err);
+                    }
+                );
+
+                // 공용 경로 2: 친구들 단체 채팅 실시간 구독
+                const chatCol = collection(db, "artifacts", appId, "public", "data", "group_chat");
+                onSnapshot(
+                    chatCol,
+                    (snap) => {
+                        const msgs = [];
+                        snap.forEach((docSnap) => {
+                            msgs.push({ id: docSnap.id, ...docSnap.data() });
+                        });
+                        msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                        state.chatMessages = msgs;
+                        renderChatMessages();
+                    },
+                    (err) => {
+                        console.error("채팅 동기화 오류:", err);
+                    }
+                );
+
+                dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
+                textEl.textContent = "친구 실시간 공유 및 채팅 연결됨";
+            } catch (err) {
+                console.error("파이어베이스 초기화 오류:", err);
+                dotEl.className = "w-2 h-2 rounded-full bg-amber-400 inline-block";
+                textEl.textContent = "현재 기기 세션 모드로 작동 중";
+            }
+        }
+
+        // =========================================================================
+        // 4. 지도 초기화 (오류 없는 공식 오픈스트리트맵) 및 마커 렌더링
+        // =========================================================================
+        function initMap() {
+            map = L.map("travel-map", {
+                center: [35.1685, 136.8980],
+                zoom: 13,
+                zoomControl: true
+            });
+
+            // API 키가 필요 없는 공식 오픈스트리트맵 타일 사용
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap"
+            }).addTo(map);
+        }
+
+        function createPinIcon(color, labelText) {
+            return L.divIcon({
+                className: "custom-pin-icon",
+                html: `
+                    <div style="
+                        background-color: ${color};
+                        width: 28px;
+                        height: 28px;
+                        border-radius: 50% 50% 50% 0;
+                        transform: rotate(-45deg);
+                        border: 2.5px solid #ffffff;
+                        box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    ">
+                        <span style="
+                            transform: rotate(45deg);
+                            color: #ffffff;
+                            font-size: 11px;
+                            font-weight: 800;
+                            line-height: 1;
+                        ">${labelText}</span>
+                    </div>
+                `,
+                iconSize: [28, 28],
+                iconAnchor: [14, 28],
+                popupAnchor: [0, -28]
+            });
+        }
+
+        function getPinShortLabel(day) {
+            if (day === "local") return "로";
+            if (day === "extra") return "맛";
+            if (day === "shopping") return "쇼";
+            if (day === "hotel") return "숙";
+            if (day === "custom") return "추";
+            return day;
+        }
+
+        function updateMapMarkers(places) {
+            if (!map) return;
+
+            markersMap.forEach((m) => map.removeLayer(m));
+            markersMap.clear();
+
+            places.forEach((place) => {
+                const color = CATEGORY_COLORS[place.category] || "#192640";
+                const shortLabel = getPinShortLabel(place.day);
+
+                const marker = L.marker([place.lat, place.lng], {
+                    icon: createPinIcon(color, shortLabel)
+                }).addTo(map);
+
+                const distHtml = state.userLocation
+                    ? `<div style="font-size:11px; color:#2563eb; font-weight:800; margin-top:3px;">내 위치에서 약 ${formatDistance(calcDistanceMeters(state.userLocation.lat, state.userLocation.lng, place.lat, place.lng))}</div>`
+                    : "";
+
+                const googleDirUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+
+                marker.bindPopup(`
+                    <div style="min-width: 190px; max-width: 230px;">
+                        <div style="font-size:10px; font-weight:700; color:#64748b;">${place.dayLabel} · ${place.category}</div>
+                        <div style="font-size:14px; font-weight:800; color:#192640; margin-top:2px;">${place.name}</div>
+                        <div style="font-size:11px; color:#64748b;">${place.jpName || ""}</div>
+                        ${distHtml}
+                        <div style="font-size:11px; color:#334155; margin-top:6px; background:#f8fafc; padding:6px; border-radius:8px;">
+                            ${place.recommend}
+                        </div>
+                        <a href="${googleDirUrl}" target="_blank" rel="noopener noreferrer" style="
+                            display:block;
+                            margin-top:8px;
+                            background:#192640;
+                            color:#fcd34d;
+                            font-size:11px;
+                            font-weight:800;
+                            padding:7px 8px;
+                            border-radius:8px;
+                            text-decoration:none;
+                        ">구글 지도 길찾기</a>
+                    </div>
+                `);
+
+                markersMap.set(place.id, marker);
+            });
+        }
+
+        function fitMapToMarkers() {
+            if (!map || markersMap.size === 0) return;
+            const points = [];
+            markersMap.forEach((m) => points.push(m.getLatLng()));
+            if (state.userLocation) {
+                points.push([state.userLocation.lat, state.userLocation.lng]);
+            }
+            const bounds = L.latLngBounds(points);
+            map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+        }
+
+        // =========================================================================
+        // 5. 실시간 내 위치 탐색 및 거리 계산
+        // =========================================================================
+        function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const dLat = ((lat2 - lat1) * Math.PI) / 180;
+            const dLon = ((lon2 - lon1) * Math.PI) / 180;
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos((lat1 * Math.PI) / 180) *
+                Math.cos((lat2 * Math.PI) / 180) *
+                Math.sin(dLon / 2) *
+                Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        function formatDistance(meters) {
+            if (meters < 1000) return `${Math.round(meters)}미터`;
+            return `${(meters / 1000).toFixed(1)}킬로미터`;
+        }
+
+        function applyUserLocation(lat, lng, isSimulated, callback) {
+            state.userLocation = { lat, lng };
+
+            if (map) {
+                if (userMarker) map.removeLayer(userMarker);
+                const userIcon = L.divIcon({
+                    className: "user-loc-wrapper",
+                    html: `<div class="user-location-pulse"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+                const popupLabel = isSimulated ? "가상 기준 위치 (나고야역)" : "현재 나의 위치";
+                userMarker = L.marker([lat, lng], { icon: userIcon })
+                    .addTo(map)
+                    .bindPopup(`<div style="font-size:12px; font-weight:800; color:#2563eb;">${popupLabel}</div>`);
+
+                if (state.activeTab === "tab-map") {
+                    map.setView([lat, lng], 14);
+                }
+            }
+
+            const banner = document.getElementById("location-banner");
+            banner.classList.remove("hidden");
+            if (isSimulated) {
+                banner.textContent = "미리보기 환경에서는 위치 권한이 제한되어 나고야역 기준으로 표시합니다. (실제 HTTPS 배포 시 내 GPS 자동 연결)";
+            } else {
+                const distNagoya = calcDistanceMeters(lat, lng, 35.1709, 136.8815);
+                if (distNagoya > 50000) {
+                    banner.textContent = `내 위치를 찾았습니다. 나고야역까지 약 ${formatDistance(distNagoya)} 거리입니다.`;
+                } else {
+                    banner.textContent = "나고야 현지 내 위치를 확인했습니다. 각 장소까지의 직선거리가 표시됩니다.";
+                }
+            }
+
+            renderAll();
+            showToast(isSimulated ? "위치 권한이 제한되어 나고야역 기준으로 설정되었습니다." : "현재 내 위치가 반영되었습니다.");
+            if (typeof callback === "function") callback(state.userLocation);
+        }
+
+        function requestUserLocation(callback) {
+            const fallbackToNagoyaStation = () => {
+                // 미리보기(iFrame) 등 GPS가 차단된 환경에서는 오류 없이 나고야역 좌표로 자동 대체
+                applyUserLocation(35.1709, 136.8815, true, callback);
+            };
+
+            if (!navigator.geolocation) {
+                fallbackToNagoyaStation();
+                return;
+            }
+
+            showToast("현재 내 위치를 찾고 있습니다...");
+
+            try {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        applyUserLocation(pos.coords.latitude, pos.coords.longitude, false, callback);
+                    },
+                    () => {
+                        fallbackToNagoyaStation();
+                    },
+                    { enableHighAccuracy: true, timeout: 8000 }
+                );
+            } catch (e) {
+                fallbackToNagoyaStation();
+            }
+        }
+
+        // =========================================================================
+        // 6. 필터링 및 직사각 가로형 카드 렌더링 (접힘 없음)
+        // =========================================================================
+        function getAllPlaces() {
+            return [...BASE_PLACES, ...state.customPlaces];
+        }
+
+        function getFilteredPlaces() {
+            let list = getAllPlaces().filter((place) => {
+                if (state.selectedDay !== "all" && place.day !== state.selectedDay) return false;
+                if (state.selectedCategory !== "all" && place.category !== state.selectedCategory) return false;
+                return true;
+            });
+
+            if (state.sortBy === "rating") {
+                list = [...list].sort((a, b) => (b.rating || 4.5) - (a.rating || 4.5));
+            } else if (state.sortBy === "distance" && state.userLocation) {
+                list = [...list].sort((a, b) => {
+                    const dA = calcDistanceMeters(state.userLocation.lat, state.userLocation.lng, a.lat, a.lng);
+                    const dB = calcDistanceMeters(state.userLocation.lat, state.userLocation.lng, b.lat, b.lng);
+                    return dA - dB;
+                });
+            }
+
+            return list;
+        }
+
+        function updateFilterUI() {
+            document.querySelectorAll(".day-btn").forEach((btn) => {
+                const active = btn.dataset.day === state.selectedDay;
+                btn.className = active
+                    ? "day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-[#192640] text-amber-300 shadow-sm"
+                    : "day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition bg-[#f7f3eb] text-slate-700 hover:bg-amber-100/70";
+            });
+
+            document.querySelectorAll(".cat-btn").forEach((btn) => {
+                const active = btn.dataset.cat === state.selectedCategory;
+                btn.className = active
+                    ? "cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold transition bg-[#b91c1c] text-white shadow-sm"
+                    : "cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200";
+            });
+
+            const btnRating = document.getElementById("btn-sort-rating");
+            const btnDefault = document.getElementById("btn-sort-default");
+            const btnDistance = document.getElementById("btn-sort-distance");
+
+            btnRating.className = state.sortBy === "rating"
+                ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-amber-500 text-slate-950"
+                : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-slate-100 text-slate-600";
+
+            btnDefault.className = state.sortBy === "default"
+                ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-[#192640] text-white"
+                : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-slate-100 text-slate-600";
+
+            btnDistance.className = state.sortBy === "distance"
+                ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-blue-600 text-white"
+                : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-slate-100 text-slate-600";
+
+            const summary = DAY_SUMMARIES[state.selectedDay] || DAY_SUMMARIES.all;
+            document.getElementById("day-summary-title").textContent = summary.title;
+            document.getElementById("day-summary-desc").textContent = summary.desc;
+        }
+
+        function renderPlacesList(places) {
+            const container = document.getElementById("places-container");
+            document.getElementById("places-count-label").textContent = `총 ${places.length}곳 표시`;
+
+            if (places.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-amber-900/10">
+                        <p class="text-sm font-extrabold text-slate-700">표시할 장소가 없습니다.</p>
+                        <p class="text-xs text-slate-500 mt-1">다른 날짜나 전체 분류 버튼을 눌러 확인해 보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = places.map((place) => {
+                const badgeColor = CATEGORY_COLORS[place.category] || "#192640";
+                const googleDirUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+                const ratingVal = place.rating ? Number(place.rating).toFixed(1) : "4.5";
+
+                const distBadge = state.userLocation
+                    ? `<span class="inline-block px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-extrabold">약 ${formatDistance(calcDistanceMeters(state.userLocation.lat, state.userLocation.lng, place.lat, place.lng))}</span>`
+                    : "";
+
+                const safeAddr = (place.address || "").replace(/'/g, "\\'");
+
+                return `
+                    <article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-900/15">
+                        <!-- 상단: 왼쪽 대표 이미지 + 오른쪽 핵심 정보 가로 배열 -->
+                        <div class="flex flex-row">
+                            <!-- 왼쪽 이미지 영역 -->
+                            <div class="relative w-28 sm:w-40 shrink-0 bg-slate-200">
+                                <img
+                                    src="${place.image || 'https://placehold.co/320x320/192640/fcd34d?text=NAGOYA'}"
+                                    alt="${place.name}"
+                                    loading="lazy"
+                                    onerror="this.onerror=null;this.src='https://placehold.co/320x320/192640/fcd34d?text=%20';"
+                                    class="w-full h-full object-cover min-h-[168px]"
+                                >
+                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-extrabold text-white shadow" style="background-color:${badgeColor};">
+                                    ${place.category}
+                                </span>
+                                <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#192640]/90 text-amber-300 shadow">
+                                    평점 ${ratingVal}
+                                </span>
+                            </div>
+
+                            <!-- 오른쪽 정보 영역 -->
+                            <div class="flex-1 p-3 sm:p-3.5 flex flex-col justify-between min-w-0 space-y-1.5">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-slate-500 mb-0.5">
+                                        <span>${place.dayLabel} · ${place.time || "자유 방문"}</span>
+                                        ${distBadge}
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-extrabold text-[#192640] leading-snug">
+                                        ${place.name}
+                                    </h3>
+                                    ${place.jpName ? `<div class="text-[11px] text-slate-400 font-medium truncate">${place.jpName}</div>` : ""}
+                                </div>
+
+                                <div class="space-y-1 text-[11px] leading-snug pt-1 border-t border-slate-100">
+                                    <div class="flex items-start gap-1.5">
+                                        <span class="shrink-0 font-extrabold text-[#b91c1c]">추천</span>
+                                        <span class="text-slate-800 font-semibold">${place.recommend}</span>
+                                    </div>
+                                    <div class="flex items-start gap-1.5">
+                                        <span class="shrink-0 font-extrabold text-amber-700">금액</span>
+                                        <span class="text-slate-700 font-bold">${place.cost || "현장 확인"}</span>
+                                    </div>
+                                    <div class="flex items-start gap-1.5">
+                                        <span class="shrink-0 font-extrabold text-[#192640]">꿀팁</span>
+                                        <span class="text-slate-600">${place.youtubeTip || "현지 인기 방문 코스"}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-1 pt-0.5">
+                                        <span class="text-[10px] text-slate-400 truncate">${place.address}</span>
+                                        <button type="button" onclick="window.copyAddress('${safeAddr}')" class="shrink-0 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">
+                                            주소복사
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 하단: 지도에서 보기 + 구글 지도 길찾기 가로 2열 버튼 -->
+                        <div class="grid grid-cols-2 border-t border-amber-900/10 bg-[#faf7f2]">
+                            <button
+                                type="button"
+                                onclick="window.focusPlaceOnMap('${place.id}')"
+                                class="py-2.5 text-center text-xs font-extrabold text-[#192640] hover:bg-amber-100/60 active:bg-amber-200/60 border-r border-amber-900/10 transition"
+                            >
+                                지도에서 보기
+                            </button>
+                            <a
+                                href="${googleDirUrl}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="py-2.5 text-center text-xs font-extrabold text-[#b91c1c] hover:bg-rose-50 active:bg-rose-100 transition"
+                            >
+                                구글 지도 길찾기
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function renderAll() {
+            const filtered = getFilteredPlaces();
+            updateFilterUI();
+            renderPlacesList(filtered);
+            updateMapMarkers(filtered);
+        }
+
+        // =========================================================================
+        // 7. 탭 전환 로직
+        // =========================================================================
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+
+            document.querySelectorAll(".tab-panel").forEach((panel) => {
+                if (panel.id === tabId) {
+                    panel.classList.remove("hidden");
+                } else {
+                    panel.classList.add("hidden");
+                }
+            });
+
+            document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+                const isSelected = btn.dataset.tab === tabId;
+                btn.className = isSelected
+                    ? "nav-tab-btn flex flex-col items-center justify-center py-1 transition text-[#b91c1c]"
+                    : "nav-tab-btn flex flex-col items-center justify-center py-1 transition text-slate-400 hover:text-slate-700";
+            });
+
+            if (tabId === "tab-map" && map) {
+                setTimeout(() => {
+                    map.invalidateSize();
+                    fitMapToMarkers();
+                }, 150);
+            }
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // =========================================================================
+        // 8. 일본 지명·주소 자동 검색 (오픈스트리트맵 노미나팀 무료 검색) 및 추가
+        // =========================================================================
+        async function searchJapanPlace() {
+            const queryInput = document.getElementById("search-place-input");
+            const box = document.getElementById("search-results-box");
+            const q = queryInput.value.trim();
+
+            if (!q) {
+                showToast("검색할 일본 장소 이름이나 주소를 입력해 주세요.");
+                return;
+            }
+
+            box.classList.remove("hidden");
+            box.innerHTML = `<div class="text-xs text-center text-slate-500 py-3">일본 지도에서 검색 중입니다...</div>`;
+
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=jp&accept-language=ko,ja&q=${encodeURIComponent(q)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    box.innerHTML = `<div class="text-xs text-center text-slate-500 py-3">검색 결과가 없습니다. 지역명(예: 나고야)을 함께 입력해 보세요.</div>`;
+                    return;
+                }
+
+                box.innerHTML = data.map((item, idx) => {
+                    const shortName = item.display_name.split(",")[0];
+                    return `
+                        <button type="button" data-idx="${idx}" class="search-res-item w-full text-left p-2.5 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 transition">
+                            <div class="text-xs font-extrabold text-[#192640]">${shortName}</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5 line-clamp-2">${item.display_name}</div>
+                        </button>
+                    `;
+                }).join("");
+
+                box.querySelectorAll(".search-res-item").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const chosen = data[Number(btn.dataset.idx)];
+                        document.getElementById("add-name").value = chosen.display_name.split(",")[0];
+                        document.getElementById("add-address").value = chosen.display_name;
+                        document.getElementById("add-lat").value = parseFloat(chosen.lat).toFixed(6);
+                        document.getElementById("add-lng").value = parseFloat(chosen.lon).toFixed(6);
+                        box.classList.add("hidden");
+                        showToast("장소 주소와 좌표가 자동으로 입력되었습니다.");
+                    });
+                });
+            } catch (err) {
+                console.error("장소 검색 오류:", err);
+                box.innerHTML = `<div class="text-xs text-center text-rose-600 py-3">검색 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.</div>`;
+            }
+        }
+
+        async function handleAddPlaceSubmit(e) {
+            e.preventDefault();
+
+            const dayVal = document.getElementById("add-day").value;
+            const catVal = document.getElementById("add-category").value;
+            const nameVal = document.getElementById("add-name").value.trim();
+            const addrVal = document.getElementById("add-address").value.trim();
+            const latVal = parseFloat(document.getElementById("add-lat").value);
+            const lngVal = parseFloat(document.getElementById("add-lng").value);
+            const recVal = document.getElementById("add-recommend").value.trim() || "친구 추천 방문 장소";
+            const memoVal = document.getElementById("add-memo").value.trim() || "직접 추가한 나고야 여행 장소";
+
+            if (!nameVal || isNaN(latVal) || isNaN(lngVal)) {
+                showToast("장소 이름과 위도·경도를 확인해 주세요.");
+                return;
+            }
+
+            const dayLabelMap = {
+                custom: "친구 추가장소",
+                "1": "1일차 · 1월 14일",
+                "2": "2일차 · 1월 15일",
+                "3": "3일차 · 1월 16일",
+                "4": "4일차 · 1월 17일",
+                shopping: "쇼핑 · 친구 추가",
+                local: "로컬 · 친구 추가"
+            };
+
+            const newPlace = {
+                day: dayVal,
+                dayLabel: dayLabelMap[dayVal] || "친구 추가장소",
+                time: "자유 방문",
+                category: catVal,
+                rating: 4.8,
+                name: nameVal,
+                jpName: "",
+                address: addrVal,
+                lat: latVal,
+                lng: lngVal,
+                cost: "현장 확인",
+                recommend: recVal,
+                youtubeTip: memoVal,
+                image: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=500&q=80",
+                createdAt: Date.now()
+            };
+
+            if (db && currentUser) {
+                try {
+                    const placesCol = collection(db, "artifacts", appId, "public", "data", "shared_places");
+                    await addDoc(placesCol, newPlace);
+                    showToast("새 장소가 친구들에게 실시간 공유되었습니다.");
+                } catch (err) {
+                    console.error("장소 저장 실패:", err);
+                    state.customPlaces.unshift({ id: "local-custom-" + Date.now(), ...newPlace });
+                    renderAll();
+                    showToast("현재 기기에 새 장소가 추가되었습니다.");
+                }
+            } else {
+                state.customPlaces.unshift({ id: "local-custom-" + Date.now(), ...newPlace });
+                renderAll();
+                showToast("새 장소가 일정과 지도에 추가되었습니다.");
+            }
+
+            e.target.reset();
+            state.selectedDay = dayVal;
+            switchTab("tab-schedule");
+        }
+
+        // =========================================================================
+        // 9. 친구들 단체 채팅 기능
+        // =========================================================================
+        function renderChatMessages() {
+            const box = document.getElementById("chat-messages");
+            const myNick = document.getElementById("chat-nickname").value.trim() || "여행친구";
+
+            if (state.chatMessages.length === 0) {
+                box.innerHTML = `<div class="text-center text-[11px] text-slate-500 py-4">첫 메시지를 보내거나 내 위치를 공유해 보세요.</div>`;
+                return;
+            }
+
+            box.innerHTML = state.chatMessages.map((msg) => {
+                const isMine = msg.sender === myNick;
+                const timeStr = msg.createdAt
+                    ? new Date(msg.createdAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })
+                    : "";
+
+                const locHtml = msg.lat && msg.lng
+                    ? `
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=${msg.lat},${msg.lng}" target="_blank" rel="noopener noreferrer"
+                           class="mt-1.5 block text-center py-1.5 px-3 rounded-lg bg-[#192640] text-amber-300 text-[11px] font-extrabold">
+                            친구 위치로 구글 지도 길찾기
+                        </a>
+                    `
+                    : "";
+
+                return `
+                    <div class="flex flex-col ${isMine ? "items-end" : "items-start"}">
+                        <div class="text-[10px] font-bold text-slate-500 mb-0.5 px-1">${msg.sender} · ${timeStr}</div>
+                        <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-sm ${
+                            isMine
+                                ? "bg-amber-200 text-slate-900 rounded-tr-sm"
+                                : "bg-white text-slate-800 border border-slate-200 rounded-tl-sm"
+                        }">
+                            <div>${msg.text}</div>
+                            ${locHtml}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendChatMessage(text, locObj = null) {
+            const sender = document.getElementById("chat-nickname").value.trim() || "여행친구";
+            const msgData = {
+                sender,
+                text,
+                lat: locObj ? locObj.lat : null,
+                lng: locObj ? locObj.lng : null,
+                createdAt: Date.now()
+            };
+
+            if (db && currentUser) {
+                try {
+                    const chatCol = collection(db, "artifacts", appId, "public", "data", "group_chat");
+                    await addDoc(chatCol, msgData);
+                } catch (err) {
+                    console.error("채팅 전송 실패:", err);
+                    state.chatMessages.push({ id: "local-msg-" + Date.now(), ...msgData });
+                    renderChatMessages();
+                }
+            } else {
+                state.chatMessages.push({ id: "local-msg-" + Date.now(), ...msgData });
+                renderChatMessages();
+            }
+        }
+
+        // =========================================================================
+        // 10. 여행 도구 (정산·환율 계산기) 및 공통 유틸
+        // =========================================================================
+        function calculateSplitCurrency() {
+            const rate = parseFloat(document.getElementById("exchange-rate").value) || 930;
+            const people = Math.max(1, parseInt(document.getElementById("split-people").value, 10) || 1);
+            const yen = parseFloat(document.getElementById("input-yen").value) || 0;
+
+            const totalKrw = Math.round((yen / 100) * rate);
+            const perYen = Math.round(yen / people);
+            const perKrw = Math.round(totalKrw / people);
+
+            document.getElementById("output-total-krw").textContent = `${totalKrw.toLocaleString("ko-KR")}원`;
+            document.getElementById("output-per-person").textContent = `${perKrw.toLocaleString("ko-KR")}원 (${perYen.toLocaleString("ko-KR")}엔)`;
+        }
+
+        window.addYen = function (amount) {
+            const input = document.getElementById("input-yen");
+            input.value = (parseFloat(input.value) || 0) + amount;
+            calculateSplitCurrency();
+        };
+
+        window.clearYen = function () {
+            document.getElementById("input-yen").value = "";
+            calculateSplitCurrency();
+        };
+
+        window.focusPlaceOnMap = function (placeId) {
+            const place = getAllPlaces().find((p) => p.id === placeId);
+            if (!place || !map) return;
+
+            switchTab("tab-map");
+            setTimeout(() => {
+                map.invalidateSize();
+                map.setView([place.lat, place.lng], 16, { animate: true });
+                const marker = markersMap.get(placeId);
+                if (marker) marker.openPopup();
+            }, 250);
+        };
+
+        window.copyAddress = function (addr) {
+            const temp = document.createElement("textarea");
+            temp.value = addr;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand("copy");
+                showToast("구글 지도 주소가 복사되었습니다.");
+            } catch (e) {
+                showToast("복사에 실패했습니다.");
+            }
+            document.body.removeChild(temp);
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById("toast-box");
+            const txt = document.getElementById("toast-message");
+            txt.textContent = msg;
+            box.classList.remove("opacity-0", "-translate-y-2");
+            box.classList.add("opacity-100", "translate-y-0");
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove("opacity-100", "translate-y-0");
+                box.classList.add("opacity-0", "-translate-y-2");
+            }, 2300);
+        }
+
+        // =========================================================================
+        // 11. 앱 초기화 및 이벤트 연결
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            initMap();
+            renderAll();
+            switchTab("tab-schedule");
+            initFirebase();
+
+            // 하단 5개 탭 클릭
+            document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+                btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+            });
+
+            // 일자별 버튼 클릭
+            document.querySelectorAll(".day-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    state.selectedDay = btn.dataset.day;
+                    renderAll();
+                });
+            });
+
+            // 분류별 버튼 클릭
+            document.querySelectorAll(".cat-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    state.selectedCategory = btn.dataset.cat;
+                    renderAll();
+                });
+            });
+
+            // 정렬 버튼 클릭
+            document.getElementById("btn-sort-rating").addEventListener("click", () => {
+                state.sortBy = "rating";
+                renderAll();
+            });
+            document.getElementById("btn-sort-default").addEventListener("click", () => {
+                state.sortBy = "default";
+                renderAll();
+            });
+            document.getElementById("btn-sort-distance").addEventListener("click", () => {
+                if (!state.userLocation) requestUserLocation();
+                state.sortBy = "distance";
+                renderAll();
+            });
+
+            // 지도 버튼
+            document.getElementById("btn-locate-me").addEventListener("click", () => requestUserLocation());
+            document.getElementById("btn-fit-all").addEventListener("click", fitMapToMarkers);
+
+            // 장소 검색 및 추가
+            document.getElementById("btn-search-place").addEventListener("click", searchJapanPlace);
+            document.getElementById("search-place-input").addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    searchJapanPlace();
+                }
+            });
+            document.getElementById("add-place-form").addEventListener("submit", handleAddPlaceSubmit);
+
+            // 친구 채팅 전송 및 내 위치 보내기
+            document.getElementById("chat-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const input = document.getElementById("chat-input");
+                const txt = input.value.trim();
+                if (!txt) return;
+                sendChatMessage(txt);
+                input.value = "";
+            });
+
+            document.getElementById("btn-share-my-loc").addEventListener("click", () => {
+                if (state.userLocation) {
+                    sendChatMessage("내 현재 위치를 공유합니다. 이쪽으로 오세요!", state.userLocation);
+                } else {
+                    requestUserLocation((loc) => {
+                        sendChatMessage("내 현재 위치를 공유합니다. 이쪽으로 오세요!", loc);
+                    });
+                }
+            });
+
+            // 정산·환율 계산기 이벤트
+            ["exchange-rate", "split-people", "input-yen"].forEach((id) => {
+                document.getElementById(id).addEventListener("input", calculateSplitCurrency);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -471,6 +471,7 @@
     <!-- 전체 애플리케이션 및 파이어베이스 실시간 공유 스크립트 -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -1252,48 +1253,109 @@
         let currentUser = null;
         const appId = typeof __app_id !== "undefined" ? __app_id : "nagoya-friends-2027";
 
-        // * 깃허브 페이지에 직접 올리실 경우 아래 값에 본인 파이어베이스 설정을 넣으시면 친구들과 실시간 연동됩니다.
-        const manualFirebaseConfig = null;
+        // 사용자 파이어베이스 프로젝트 설정 (nagoya-5b750)
+        const manualFirebaseConfig = {
+            apiKey: "AIzaSyC5CFEV_1Fo2OfwuxQO0P-NhIDgcd7YBUk",
+            authDomain: "nagoya-5b750.firebaseapp.com",
+            projectId: "nagoya-5b750",
+            storageBucket: "nagoya-5b750.firebasestorage.app",
+            messagingSenderId: "802388799137",
+            appId: "1:802388799137:web:ac44bc7f053d8228590ae0",
+            measurementId: "G-G0ZJJ9X16T"
+        };
 
         // =========================================================================
         // 3. 파이어베이스 실시간 공유 연동 (친구 추가 장소 + 단체 채팅)
         // =========================================================================
+        const LOCAL_PLACES_KEY = "nagoya_2027_custom_places";
+        const LOCAL_CHAT_KEY = "nagoya_2027_group_chat";
+
+        function loadLocalBackup() {
+            try {
+                const savedPlaces = localStorage.getItem(LOCAL_PLACES_KEY);
+                const savedChat = localStorage.getItem(LOCAL_CHAT_KEY);
+                if (savedPlaces) state.customPlaces = JSON.parse(savedPlaces);
+                if (savedChat) state.chatMessages = JSON.parse(savedChat);
+            } catch (e) {
+                // 로컬 저장소 접근 제한 환경 무시
+            }
+        }
+
+        function saveLocalBackup() {
+            try {
+                localStorage.setItem(LOCAL_PLACES_KEY, JSON.stringify(state.customPlaces));
+                localStorage.setItem(LOCAL_CHAT_KEY, JSON.stringify(state.chatMessages));
+            } catch (e) {
+                // 로컬 저장소 접근 제한 환경 무시
+            }
+        }
+
+        function switchToLocalMode(message) {
+            db = null;
+            const dotEl = document.getElementById("sync-dot");
+            const textEl = document.getElementById("sync-status-text");
+            if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-400 inline-block";
+            if (textEl) textEl.textContent = message;
+            loadLocalBackup();
+            renderAll();
+            renderChatMessages();
+        }
+
         async function initFirebase() {
             const dotEl = document.getElementById("sync-dot");
             const textEl = document.getElementById("sync-status-text");
 
+            loadLocalBackup();
+            renderAll();
+            renderChatMessages();
+
             try {
                 let firebaseConfig = null;
-                if (typeof __firebase_config !== "undefined" && __firebase_config) {
-                    firebaseConfig = JSON.parse(__firebase_config);
-                } else if (manualFirebaseConfig) {
+                if (manualFirebaseConfig) {
                     firebaseConfig = manualFirebaseConfig;
+                } else if (typeof __firebase_config !== "undefined" && __firebase_config) {
+                    firebaseConfig = JSON.parse(__firebase_config);
                 }
 
                 if (!firebaseConfig) {
-                    dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
-                    textEl.textContent = "단독 실행 모드 (파이어베이스 키 연동 시 친구 실시간 공유)";
+                    switchToLocalMode("로컬 저장 모드 (파이어베이스 키 연동 시 실시간 공유)");
                     return;
                 }
 
                 const app = initializeApp(firebaseConfig);
+                try {
+                    getAnalytics(app);
+                } catch (analyticsErr) {
+                    // 미리보기 등 일부 브라우저 환경에서 애널리틱스가 제한되어도 앱은 정상 작동
+                }
                 const auth = getAuth(app);
                 db = getFirestore(app);
 
-                // 인증 먼저 완료 후 데이터 구독
-                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
+                // 익명 인증 시도 (콘솔에서 익명 인증 미설정 시에도 데이터베이스 연동 유지)
+                try {
+                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                } catch (authErr) {
+                    // 익명 인증이 꺼져 있어도 Firestore 공개 규칙이 허용되면 정상 연동
                 }
 
-                if (!currentUser) return;
+                let unsubPlaces = null;
+                let unsubChat = null;
+
+                const handlePermissionFallback = () => {
+                    if (unsubPlaces) { unsubPlaces(); unsubPlaces = null; }
+                    if (unsubChat) { unsubChat(); unsubChat = null; }
+                    switchToLocalMode("로컬 저장 모드 (파이어베이스 Firestore 규칙 허용 필요)");
+                };
 
                 // 공용 경로 1: 친구들이 추가한 장소 실시간 구독
                 const placesCol = collection(db, "artifacts", appId, "public", "data", "shared_places");
-                onSnapshot(
+                unsubPlaces = onSnapshot(
                     placesCol,
                     (snap) => {
                         const list = [];
@@ -1302,16 +1364,19 @@
                         });
                         list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                         state.customPlaces = list;
+                        saveLocalBackup();
                         renderAll();
+                        dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
+                        textEl.textContent = "친구 실시간 공유 및 채팅 연결됨";
                     },
-                    (err) => {
-                        console.error("추가 장소 동기화 오류:", err);
+                    () => {
+                        handlePermissionFallback();
                     }
                 );
 
                 // 공용 경로 2: 친구들 단체 채팅 실시간 구독
                 const chatCol = collection(db, "artifacts", appId, "public", "data", "group_chat");
-                onSnapshot(
+                unsubChat = onSnapshot(
                     chatCol,
                     (snap) => {
                         const msgs = [];
@@ -1320,19 +1385,15 @@
                         });
                         msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                         state.chatMessages = msgs;
+                        saveLocalBackup();
                         renderChatMessages();
                     },
-                    (err) => {
-                        console.error("채팅 동기화 오류:", err);
+                    () => {
+                        handlePermissionFallback();
                     }
                 );
-
-                dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
-                textEl.textContent = "친구 실시간 공유 및 채팅 연결됨";
             } catch (err) {
-                console.error("파이어베이스 초기화 오류:", err);
-                dotEl.className = "w-2 h-2 rounded-full bg-amber-400 inline-block";
-                textEl.textContent = "현재 기기 세션 모드로 작동 중";
+                switchToLocalMode("현재 기기 로컬 저장 모드로 작동 중");
             }
         }
 
@@ -1620,6 +1681,8 @@
             container.innerHTML = places.map((place) => {
                 const badgeColor = CATEGORY_COLORS[place.category] || "#192640";
                 const googleDirUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+                const reviewQuery = encodeURIComponent(`${place.jpName || place.name} ${place.address || ""}`.trim());
+                const googleReviewUrl = `https://www.google.com/maps/search/?api=1&query=${reviewQuery}`;
                 const ratingVal = place.rating ? Number(place.rating).toFixed(1) : "4.5";
 
                 const distBadge = state.userLocation
@@ -1652,9 +1715,21 @@
                             <!-- 오른쪽 정보 영역 -->
                             <div class="flex-1 p-3 sm:p-3.5 flex flex-col justify-between min-w-0 space-y-1.5">
                                 <div>
-                                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-slate-500 mb-0.5">
-                                        <span>${place.dayLabel} · ${place.time || "자유 방문"}</span>
-                                        ${distBadge}
+                                    <div class="flex items-start justify-between gap-2 mb-1">
+                                        <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-slate-500 pt-0.5">
+                                            <span>${place.dayLabel} · ${place.time || "자유 방문"}</span>
+                                            ${distBadge}
+                                        </div>
+                                        <!-- 오른쪽 상단 알약형 구글 리뷰 보기 버튼 -->
+                                        <a
+                                            href="${googleReviewUrl}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-300/90 text-amber-900 text-[10px] font-extrabold shadow-xs transition"
+                                        >
+                                            <svg class="w-3 h-3 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                                            <span>구글 리뷰 보기</span>
+                                        </a>
                                     </div>
                                     <h3 class="text-sm sm:text-base font-extrabold text-[#192640] leading-snug">
                                         ${place.name}
@@ -1662,7 +1737,7 @@
                                     ${place.jpName ? `<div class="text-[11px] text-slate-400 font-medium truncate">${place.jpName}</div>` : ""}
                                 </div>
 
-                                <div class="space-y-1 text-[11px] leading-snug pt-1 border-t border-slate-100">
+                                <div class="space-y-1 text-[11px] leading-snug pt-1.5 border-t border-slate-100">
                                     <div class="flex items-start gap-1.5">
                                         <span class="shrink-0 font-extrabold text-[#b91c1c]">추천</span>
                                         <span class="text-slate-800 font-semibold">${place.recommend}</span>
@@ -1675,32 +1750,38 @@
                                         <span class="shrink-0 font-extrabold text-[#192640]">꿀팁</span>
                                         <span class="text-slate-600">${place.youtubeTip || "현지 인기 방문 코스"}</span>
                                     </div>
-                                    <div class="flex items-center justify-between gap-1 pt-0.5">
+                                    <div class="flex items-center justify-between gap-1.5 pt-1">
                                         <span class="text-[10px] text-slate-400 truncate">${place.address}</span>
-                                        <button type="button" onclick="window.copyAddress('${safeAddr}')" class="shrink-0 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">
-                                            주소복사
+                                        <button
+                                            type="button"
+                                            onclick="window.copyAddress('${safeAddr}')"
+                                            class="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-[10px] font-bold text-slate-600 transition"
+                                        >
+                                            주소 복사
                                         </button>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 하단: 지도에서 보기 + 구글 지도 길찾기 가로 2열 버튼 -->
-                        <div class="grid grid-cols-2 border-t border-amber-900/10 bg-[#faf7f2]">
+                        <!-- 하단: 여백 있는 알약형 2열 CTA 버튼 (지도에서 보기 + 구글 지도 길찾기) -->
+                        <div class="grid grid-cols-2 gap-2.5 px-3 py-2.5 border-t border-amber-900/10 bg-[#faf7f2]">
                             <button
                                 type="button"
                                 onclick="window.focusPlaceOnMap('${place.id}')"
-                                class="py-2.5 text-center text-xs font-extrabold text-[#192640] hover:bg-amber-100/60 active:bg-amber-200/60 border-r border-amber-900/10 transition"
+                                class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-white hover:bg-amber-50 active:scale-[0.98] border border-[#192640]/20 text-[#192640] text-xs font-extrabold shadow-xs whitespace-nowrap transition"
                             >
-                                지도에서 보기
+                                <svg class="w-3.5 h-3.5 text-[#192640]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                <span>지도에서 보기</span>
                             </button>
                             <a
                                 href="${googleDirUrl}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="py-2.5 text-center text-xs font-extrabold text-[#b91c1c] hover:bg-rose-50 active:bg-rose-100 transition"
+                                class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#192640] hover:bg-slate-800 active:scale-[0.98] text-amber-300 text-xs font-extrabold shadow-sm whitespace-nowrap transition"
                             >
-                                구글 지도 길찾기
+                                <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                                <span>구글 지도 길찾기</span>
                             </a>
                         </div>
                     </article>
@@ -1844,21 +1925,22 @@
                 createdAt: Date.now()
             };
 
-            if (db && currentUser) {
+            if (db) {
                 try {
                     const placesCol = collection(db, "artifacts", appId, "public", "data", "shared_places");
                     await addDoc(placesCol, newPlace);
                     showToast("새 장소가 친구들에게 실시간 공유되었습니다.");
                 } catch (err) {
-                    console.error("장소 저장 실패:", err);
                     state.customPlaces.unshift({ id: "local-custom-" + Date.now(), ...newPlace });
+                    saveLocalBackup();
                     renderAll();
-                    showToast("현재 기기에 새 장소가 추가되었습니다.");
+                    showToast("현재 기기에 새 장소가 저장되었습니다.");
                 }
             } else {
                 state.customPlaces.unshift({ id: "local-custom-" + Date.now(), ...newPlace });
+                saveLocalBackup();
                 renderAll();
-                showToast("새 장소가 일정과 지도에 추가되었습니다.");
+                showToast("새 장소가 일정과 지도에 저장되었습니다.");
             }
 
             e.target.reset();
@@ -1921,17 +2003,18 @@
                 createdAt: Date.now()
             };
 
-            if (db && currentUser) {
+            if (db) {
                 try {
                     const chatCol = collection(db, "artifacts", appId, "public", "data", "group_chat");
                     await addDoc(chatCol, msgData);
                 } catch (err) {
-                    console.error("채팅 전송 실패:", err);
                     state.chatMessages.push({ id: "local-msg-" + Date.now(), ...msgData });
+                    saveLocalBackup();
                     renderChatMessages();
                 }
             } else {
                 state.chatMessages.push({ id: "local-msg-" + Date.now(), ...msgData });
+                saveLocalBackup();
                 renderChatMessages();
             }
         }

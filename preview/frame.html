@@ -18,6 +18,15 @@
             var f = document.getElementById("v");
             f.style.width = w + "px";
             f.style.height = h + "px";
+            // 실제 휴대폰처럼 오버레이 스크롤바로 만들어 뷰포트 폭을 정확히 맞춘다
+            f.addEventListener("load", function () {
+                try {
+                    var d = f.contentDocument;
+                    var s = d.createElement("style");
+                    s.textContent = "html{scrollbar-width:none!important}html::-webkit-scrollbar{width:0!important;height:0!important}";
+                    d.head.appendChild(s);
+                } catch (e) {}
+            });
         })();
     </script>
 </body>

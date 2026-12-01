@@ -3,10 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>형민,윤정,다연,희진 나고야 여행 가이드</title>
+    <title>형민,윤정,다연,희진 名古屋旅帖 · 나고야 여행 가이드</title>
 
-    <!-- 가독성이 뛰어난 한국어 글꼴 프리텐다드 -->
+    <!-- 한글 본문 글꼴 (프리텐다드) -->
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+    <!-- 일본풍 명조·고딕 (Noto Serif JP / Noto Sans JP / 한글 명조) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
 
     <!-- 테일윈드 디자인 도구 -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -16,48 +21,305 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
     <style>
-        /* 일본 나고야풍 한지 배경 및 가독성 최적화 */
+        /* =====================================================================
+           名古屋旅帖 디자인 시스템
+           와시(和紙) 바탕 · 쪽빛(藍色) · 주홍(朱) · 금색(金) · 먹(墨)
+           ===================================================================== */
+        :root {
+            --washi: #f4ece0;
+            --washi-deep: #e9dfcd;
+            --paper: #fffdf7;
+            --paper-2: #fbf5e9;
+            --sumi: #26241f;
+            --sumi-2: #4a463d;
+            --ai: #16233c;
+            --ai-2: #23324f;
+            --shu: #b3352c;
+            --shu-2: #8f2a23;
+            --kin: #b08d4f;
+            --kin-2: #d8c08a;
+            --line: rgba(38, 36, 31, 0.14);
+        }
+
+        html { -webkit-text-size-adjust: 100%; }
+
         body {
-            font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+            font-family: "Pretendard Variable", Pretendard, "Noto Sans JP", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
             word-break: keep-all;
             overflow-wrap: break-word;
             -webkit-tap-highlight-color: transparent;
-            background-color: #f7f3eb;
-            color: #1c2434;
+            color: var(--sumi);
+            background-color: var(--washi);
+            /* 와시 섬유결 + 아사노하(麻の葉) 패턴을 옅게 겹친 바탕 */
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 42%),
+                radial-gradient(circle at 82% 78%, rgba(211, 190, 155, 0.32) 0%, rgba(211, 190, 155, 0) 46%),
+                repeating-linear-gradient(0deg, rgba(160, 138, 101, 0.045) 0px, rgba(160, 138, 101, 0.045) 1px, transparent 1px, transparent 4px),
+                repeating-linear-gradient(90deg, rgba(160, 138, 101, 0.035) 0px, rgba(160, 138, 101, 0.035) 1px, transparent 1px, transparent 5px);
+            background-attachment: fixed;
         }
+
+        /* 제목 계열은 명조로 — 일본 여행 가이드북 느낌 */
+        .serif,
+        .serif h1, .serif h2, .serif h3 {
+            font-family: "Noto Serif KR", "Noto Serif JP", "Nanum Myeongjo", serif;
+        }
+        .jp {
+            font-family: "Noto Serif JP", "Noto Sans JP", "Hiragino Mincho ProN", serif;
+            letter-spacing: 0.01em;
+        }
+        .jp-sans { font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif; }
 
         /* 가로 스크롤바 숨김 */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* 상단 헤더 커스텀 배경 이미지 및 텍스트 가독성 오버레이 */
+        /* ---------------- 헤더: 쪽빛 暖簾 + 금 테두리 + 낙관 ---------------- */
         .nagoya-header-bg {
-            background-color: #192640;
-            background-image: linear-gradient(rgba(25, 38, 64, 0.55), rgba(25, 38, 64, 0.75)), url('https://i.postimg.cc/CMPv8x1s/unnamed.png');
+            position: relative;
+            background-color: var(--ai);
+            background-image:
+                linear-gradient(rgba(15, 24, 41, 0.62), rgba(15, 24, 41, 0.82)),
+                url('https://i.postimg.cc/CMPv8x1s/unnamed.png');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            overflow: hidden;
+        }
+        .nagoya-header-bg::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.16;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'><g fill='none' stroke='%23d8c08a' stroke-width='1'><path d='M30 0 L60 18 L30 36 L0 18 Z'/><path d='M30 34 L60 52 L30 70 L0 52 Z'/><path d='M30 68 L60 86 L30 104 L0 86 Z'/><path d='M0 18 L30 52 L30 104'/><path d='M60 18 L30 52'/></g></svg>");
+            background-size: 60px 104px;
+            pointer-events: none;
+        }
+        .header-rule {
+            height: 3px;
+            background: repeating-linear-gradient(90deg, var(--kin) 0 14px, transparent 14px 20px);
+            opacity: 0.85;
         }
 
-        /* 지도 영역 높이 */
+        /* 낙관(落款) 스탬프 */
+        .hanko {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            width: 46px;
+            height: 46px;
+            border: 2px solid #d8463a;
+            border-radius: 6px;
+            color: #f3ded6;
+            background: rgba(179, 53, 44, 0.92);
+            font-family: "Noto Serif JP", serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.35);
+            transform: rotate(-4deg);
+        }
+        .hanko-sm {
+            width: 34px; height: 34px; font-size: 11px; border-radius: 4px;
+        }
+
+        /* ---------------- 종이 카드 ---------------- */
+        body .paper-card {
+            background:
+                linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 253, 247, 0.86)),
+                var(--paper);
+            border: 1px solid rgba(176, 141, 79, 0.34);
+            border-radius: 3px !important;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 6px 16px rgba(22, 35, 60, 0.06);
+            position: relative;
+        }
+        /* 카드 모서리의 금 실선 장식 */
+        body .paper-card::after {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border: 1px solid rgba(176, 141, 79, 0.16);
+            border-radius: 2px;
+            pointer-events: none;
+        }
+        .paper-card > * { position: relative; z-index: 1; }
+
+        /* 섹션 제목 (소제목 + 금 구분선) */
+        .sec-head {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.15rem 0.1rem 0.6rem;
+            border-bottom: 1px solid rgba(176, 141, 79, 0.4);
+            margin-bottom: 0.7rem;
+        }
+        .sec-head .sec-mark {
+            width: 4px;
+            align-self: stretch;
+            background: var(--shu);
+            border-radius: 1px;
+        }
+        .sec-head h2 {
+            font-family: "Noto Serif KR", "Noto Serif JP", serif;
+            font-weight: 700;
+            font-size: 0.98rem;
+            letter-spacing: -0.01em;
+            color: var(--ai);
+        }
+        .sec-head .sec-jp {
+            font-family: "Noto Serif JP", serif;
+            font-size: 0.62rem;
+            letter-spacing: 0.22em;
+            color: var(--kin);
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        /* 세로쓰기 라벨 */
+        .vlabel {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            font-family: "Noto Serif JP", serif;
+            font-size: 0.6rem;
+            letter-spacing: 0.24em;
+            color: var(--kin);
+        }
+
+        /* 칩(버튼) — 각진 모서리로 가이드북 인덱스 느낌 */
+        .chip {
+            flex: 0 0 auto;
+            padding: 0.46rem 0.78rem;
+            border-radius: 2px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            line-height: 1.1;
+            border: 1px solid rgba(38, 36, 31, 0.16);
+            background: rgba(255, 253, 247, 0.86);
+            color: var(--sumi-2);
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+        .chip:hover { border-color: var(--kin); color: var(--ai); }
+        .chip-on { background: var(--ai); color: #f2e7cf; border-color: var(--ai); box-shadow: inset 0 0 0 1px rgba(216, 192, 138, 0.55); }
+        .chip-on-shu { background: var(--shu); color: #fff6ee; border-color: var(--shu-2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
+        .chip-on-kin { background: var(--kin); color: #241d10; border-color: #96763c; }
+        .chip-on-blue { background: #2f4a75; color: #eaf1ff; border-color: #24395c; }
+
+        /* 이미지 위 분류 배지 */
+        .badge-day {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            padding: 0.14rem 0.45rem;
+            border-radius: 2px;
+            font-size: 0.62rem;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+        }
+        .badge-rating {
+            position: absolute;
+            bottom: 0.5rem;
+            left: 0.5rem;
+            padding: 0.14rem 0.45rem;
+            border-radius: 2px;
+            font-size: 0.62rem;
+            font-weight: 800;
+            background: rgba(22, 35, 60, 0.92);
+            color: #e8cf95;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 출처 링크 칩 */
+        .src-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            padding: 0.14rem 0.42rem;
+            border-radius: 2px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            border: 1px solid rgba(176, 141, 79, 0.42);
+            background: rgba(251, 245, 233, 0.9);
+            color: #7a5f2c;
+            transition: all 0.14s ease;
+        }
+        .src-chip:hover { background: var(--kin); color: #241d10; border-color: #96763c; }
+        .src-chip.yt { border-color: rgba(179, 53, 44, 0.42); color: #9d3028; background: rgba(253, 242, 239, 0.9); }
+        .src-chip.yt:hover { background: var(--shu); color: #fff; border-color: var(--shu-2); }
+        .src-chip.of { border-color: rgba(22, 35, 60, 0.32); color: var(--ai); background: rgba(240, 244, 251, 0.9); }
+        .src-chip.of:hover { background: var(--ai); color: #f2e7cf; }
+
+        /* 체크리스트 */
+        .ck-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.55rem;
+        }
+        .ck-box {
+            flex: 0 0 auto;
+            width: 1.15rem;
+            height: 1.15rem;
+            margin-top: 0.1rem;
+            border: 1.5px solid rgba(38, 36, 31, 0.32);
+            border-radius: 2px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+        .ck-box.on { background: var(--shu); border-color: var(--shu-2); }
+        .ck-box.on::after {
+            content: "";
+            width: 0.32rem;
+            height: 0.58rem;
+            border-right: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(40deg) translate(-1px, -1px);
+        }
+        .ck-done { text-decoration: line-through; text-decoration-color: rgba(179, 53, 44, 0.45); color: #928b7d; }
+
+        /* 회화 카드 */
+        .phrase-card {
+            background: linear-gradient(160deg, #fffdf7, #faf3e4);
+            border: 1px solid rgba(176, 141, 79, 0.34);
+            border-radius: 3px;
+            padding: 0.7rem 0.8rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .phrase-card::before {
+            content: "";
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: linear-gradient(var(--shu), rgba(179, 53, 44, 0.25));
+        }
+        .phrase-jp {
+            font-family: "Noto Serif JP", serif;
+            font-weight: 600;
+            color: var(--ai);
+            font-size: 1.02rem;
+            line-height: 1.45;
+        }
+        .phrase-kr { font-size: 0.68rem; color: #8a6a33; letter-spacing: 0.02em; }
+        .phrase-mean { font-size: 0.72rem; color: var(--sumi-2); }
+
+        /* 지도 */
         #travel-map {
             width: 100%;
             height: 62vh;
             min-height: 360px;
             z-index: 10;
-            border-radius: 1.25rem;
+            border-radius: 3px;
         }
-
-        /* 지도 팝업 스타일 */
         .leaflet-popup-content-wrapper {
-            border-radius: 1rem;
+            border-radius: 3px;
             padding: 4px;
-            font-family: "Pretendard Variable", Pretendard, sans-serif;
+            font-family: "Pretendard Variable", Pretendard, "Noto Sans JP", sans-serif;
         }
         .leaflet-popup-content {
             margin: 10px 12px;
@@ -65,7 +327,6 @@
             word-break: keep-all;
         }
 
-        /* 현재 내 위치 파란 점 반짝임 */
         @keyframes pulse-ring {
             0% { transform: scale(0.8); opacity: 0.9; }
             70% { transform: scale(2.3); opacity: 0; }
@@ -91,27 +352,63 @@
             background-color: rgba(37, 99, 235, 0.45);
             animation: pulse-ring 1.8s infinite ease-out;
         }
+
+        /* 하단 탭 바 */
+        .nav-shell {
+            background: rgba(255, 253, 247, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(176, 141, 79, 0.45);
+            box-shadow: 0 -4px 18px rgba(22, 35, 60, 0.08);
+        }
+        .nav-tab-btn { color: #8f8878; }
+        .nav-tab-btn.nav-on { color: var(--shu); }
+        .nav-tab-btn .nav-icon { display: block; margin: 0 auto 0.1rem; }
+
+        /* 표(table) 톤 */
+        .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+        /* 토스트 */
+        #toast-box { transition: all 0.3s ease; }
+
+        @media (max-width: 420px) {
+            .hanko { width: 40px; height: 40px; font-size: 13px; }
+        }
     </style>
 </head>
-<body class="pb-24 antialiased selection:bg-amber-200 selection:text-slate-900">
 
-    <!-- 상단 일본 나고야풍 헤더 -->
-    <header class="nagoya-header-bg text-white pt-6 pb-5 px-4 border-b-4 border-amber-500 shadow-md">
-        <div class="max-w-3xl mx-auto text-center">
-            <div class="inline-flex items-center justify-center gap-1.5 bg-amber-500/20 border border-amber-400/40 px-3 py-1 rounded-full text-[11px] font-bold text-amber-200 mb-2">
-                <span>2027년 1월 14일 목요일 ~ 1월 17일 일요일</span>
+<body class="pb-28 antialiased selection:bg-[#e8cf95] selection:text-[#16233c]">
+
+    <!-- ================= 상단 名古屋旅帖 헤더 ================= -->
+    <header class="nagoya-header-bg text-white pt-6 pb-0 px-4 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex-1 text-center">
+                    <div class="inline-flex items-center gap-2 border border-[#d8c08a]/45 bg-[#d8c08a]/10 px-3 py-1 text-[10px] font-bold tracking-[0.16em] text-[#e8cf95]">
+                        <span class="jp-sans">2027.01.14</span><span class="opacity-60">/</span><span class="jp-sans">01.17</span><span class="opacity-60">·</span>3泊4日
+                    </div>
+                    <h1 class="serif text-[1.28rem] sm:text-[1.85rem] font-black leading-tight mt-2 drop-shadow-sm">
+                        형민 · 윤정 · 다연 · 희진
+                    </h1>
+                    <div class="mt-1.5 flex items-center justify-center gap-2.5">
+                        <span class="h-px w-7 bg-[#d8c08a]/55"></span>
+                        <span class="jp text-[1.0rem] sm:text-xl font-semibold tracking-[0.28em] text-[#f2e7cf]">名古屋旅帖</span>
+                        <span class="h-px w-7 bg-[#d8c08a]/55"></span>
+                    </div>
+                    <p class="text-[11px] text-[#c9d2e2] mt-2 leading-relaxed">
+                        일정 · 로컬 오뎅바 · 필수 쇼핑과 먹거리 · 일본어 회화 · 친구 실시간 공유
+                    </p>
+                </div>
+                <div class="shrink-0 pt-0.5">
+                    <div class="hanko">旅帖</div>
+                </div>
             </div>
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug drop-shadow-sm">
-                형민,윤정,다연,희진 <span class="text-amber-400">나고야 여행 가이드</span>
-            </h1>
-            <p class="text-xs text-slate-200 mt-1 drop-shadow-sm">
-                일정 · 로컬 숨은 명소 · 캠핑·위스키·쇼핑 · 친구 채팅까지 한 번에
-            </p>
-            <div class="mt-2.5 flex items-center justify-center gap-2 text-[11px] text-slate-300">
-                <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+
+            <div class="mt-3 flex items-center justify-center gap-2 text-[10.5px] text-[#b7c1d3]">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-[#d8c08a] inline-block"></span>
                 <span id="sync-status-text">실시간 공유 연결 확인 중</span>
             </div>
         </div>
+        <div class="header-rule mt-3.5"></div>
     </header>
 
     <!-- 메인 탭 컨텐츠 영역 -->
@@ -123,49 +420,62 @@
         <section id="tab-schedule" class="tab-panel space-y-3.5">
 
             <!-- 일자 및 테마 선택 버튼 -->
-            <div class="bg-white rounded-2xl p-3 shadow-sm border border-amber-900/10 space-y-2.5">
+            <div class="paper-card p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="serif text-[13px] font-bold text-[#16233c] flex items-center gap-1.5">
+                        <span class="inline-block w-1 h-3.5 bg-[#b3352c]"></span>일정 · 맛집 고르기
+                    </h2>
+                    <span class="text-[9px] tracking-[0.24em] text-[#b08d4f] jp">旅程 / 名古屋</span>
+                </div>
+
                 <div id="day-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                    <button type="button" data-day="all" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition">전체</button>
-                    <button type="button" data-day="1" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">1일차 (14일)</button>
-                    <button type="button" data-day="2" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">2일차 (15일)</button>
-                    <button type="button" data-day="3" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">3일차 (16일)</button>
-                    <button type="button" data-day="4" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">4일차 (17일)</button>
-                    <button type="button" data-day="local" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">로컬 숨은곳</button>
-                    <button type="button" data-day="extra" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">별도 맛집</button>
-                    <button type="button" data-day="shopping" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">쇼핑 (캠핑·위스키·브랜드)</button>
-                    <button type="button" data-day="hotel" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">추천 숙소</button>
-                    <button type="button" data-day="custom" class="day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition">친구 추가장소</button>
+                    <button type="button" data-day="all" class="day-btn chip">전체</button>
+                    <button type="button" data-day="1" class="day-btn chip">1일차 (14일)</button>
+                    <button type="button" data-day="2" class="day-btn chip">2일차 (15일)</button>
+                    <button type="button" data-day="3" class="day-btn chip">3일차 (16일)</button>
+                    <button type="button" data-day="4" class="day-btn chip">4일차 (17일)</button>
+                    <button type="button" data-day="local" class="day-btn chip">로컬 숨은곳</button>
+                    <button type="button" data-day="oden" class="day-btn chip">로컬 오뎅바</button>
+                    <button type="button" data-day="extra" class="day-btn chip">별도 맛집</button>
+                    <button type="button" data-day="shopping" class="day-btn chip">쇼핑 (캠핑·위스키·브랜드)</button>
+                    <button type="button" data-day="hotel" class="day-btn chip">추천 숙소</button>
+                    <button type="button" data-day="custom" class="day-btn chip">친구 추가장소</button>
                 </div>
 
                 <!-- 카테고리 필터 버튼 -->
-                <div id="category-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100">
-                    <button type="button" data-cat="all" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">전체 분류</button>
-                    <button type="button" data-cat="음식" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">음식</button>
-                    <button type="button" data-cat="카페" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">카페</button>
-                    <button type="button" data-cat="주점" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">주점</button>
-                    <button type="button" data-cat="관광" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">관광</button>
-                    <button type="button" data-cat="명소" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">명소</button>
-                    <button type="button" data-cat="쇼핑" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">쇼핑</button>
-                    <button type="button" data-cat="숙소" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition">숙소</button>
+                <div id="category-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-[#b08d4f]/25">
+                    <button type="button" data-cat="all" class="cat-btn chip">전체 분류</button>
+                    <button type="button" data-cat="음식" class="cat-btn chip">음식</button>
+                    <button type="button" data-cat="카페" class="cat-btn chip">카페</button>
+                    <button type="button" data-cat="주점" class="cat-btn chip">주점</button>
+                    <button type="button" data-cat="관광" class="cat-btn chip">관광</button>
+                    <button type="button" data-cat="명소" class="cat-btn chip">명소</button>
+                    <button type="button" data-cat="쇼핑" class="cat-btn chip">쇼핑</button>
+                    <button type="button" data-cat="숙소" class="cat-btn chip">숙소</button>
                 </div>
 
                 <!-- 정렬 버튼 -->
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                    <span id="places-count-label" class="text-[11px] font-bold text-slate-500">총 0곳 표시</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#b08d4f]/25">
+                    <span id="places-count-label" class="text-[11px] font-bold text-[#6b6255]">총 0곳 표시</span>
                     <div class="flex items-center gap-1.5">
-                        <button id="btn-sort-rating" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">평점 높은 순</button>
-                        <button id="btn-sort-default" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">일정 순서</button>
-                        <button id="btn-sort-distance" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition">가까운 순</button>
+                        <button id="btn-sort-rating" type="button" class="chip">평점 높은 순</button>
+                        <button id="btn-sort-default" type="button" class="chip">일정 순서</button>
+                        <button id="btn-sort-distance" type="button" class="chip">가까운 순</button>
                     </div>
                 </div>
             </div>
 
             <!-- 선택한 탭 요약 안내 -->
-            <div class="bg-[#fffaf0] border border-amber-300/70 rounded-2xl px-4 py-3 text-center">
-                <h2 id="day-summary-title" class="text-sm font-extrabold text-[#192640]">나고야 3박 4일 전체 핵심 코스</h2>
-                <p id="day-summary-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                    한국인 인기 맛집, 현지인 숨은 명소, 캠핑·위스키·명품 쇼핑까지 한눈에 확인하세요.
-                </p>
+            <div class="paper-card px-3.5 py-3">
+                <div class="flex items-stretch gap-2.5">
+                    <div class="vlabel shrink-0 pt-0.5">案内</div>
+                    <div class="flex-1 min-w-0">
+                        <h2 id="day-summary-title" class="serif text-[13.5px] font-bold text-[#16233c] leading-snug">나고야 3박 4일 전체 핵심 코스</h2>
+                        <p id="day-summary-desc" class="text-[11.5px] text-[#4a463d] mt-1 leading-relaxed">
+                            한국인 인기 맛집, 현지인 숨은 명소, 로컬 오뎅바, 캠핑·위스키·명품 쇼핑까지 한눈에 확인하세요.
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <!-- 직사각 가로형 카드 목록 컨테이너 -->
@@ -178,15 +488,15 @@
         <!-- 탭 2: 나고야 실시간 위치 지도 -->
         <!-- =============================================================== -->
         <section id="tab-map" class="tab-panel hidden space-y-3">
-            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-amber-900/10 space-y-3">
+            <div class="paper-card p-3.5 shadow-sm border border-amber-900/10 space-y-3">
                 <div class="text-center">
-                    <h2 class="text-base font-extrabold text-[#192640]">나고야 실시간 위치 지도</h2>
+                    <h2 class="text-base font-extrabold text-[#16233c]">나고야 실시간 위치 지도</h2>
                     <p class="text-xs text-slate-500 mt-0.5">별도 인증 키 없이 바로 작동하며, 핀을 누르면 길찾기가 열립니다.</p>
                 </div>
 
                 <!-- 지도 컨트롤 버튼 -->
                 <div class="grid grid-cols-2 gap-2">
-                    <button id="btn-locate-me" type="button" class="py-2.5 px-3 rounded-xl bg-[#192640] hover:bg-slate-800 active:scale-95 text-white text-xs font-extrabold shadow-sm transition">
+                    <button id="btn-locate-me" type="button" class="py-2.5 px-3 rounded-xl bg-[#16233c] hover:bg-slate-800 active:scale-95 text-white text-xs font-extrabold shadow-sm transition">
                         내 현재 위치 찾기
                     </button>
                     <button id="btn-fit-all" type="button" class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 text-xs font-extrabold transition">
@@ -203,13 +513,13 @@
                 <div id="travel-map" class="border border-slate-200 shadow-inner"></div>
 
                 <!-- 핀 색상 범례 -->
-                <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] font-bold text-slate-600 pt-1">
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>음식</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>카페</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-700"></span>주점</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>관광·명소</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>쇼핑</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-700"></span>숙소</span>
+                <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10.5px] font-bold text-[#6b6255] pt-1">
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#b3352c"></span>음식</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#a5763a"></span>카페</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#5b4a7d"></span>주점·오뎅바</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#2f5d4a"></span>관광·명소</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#2f5b8a"></span>쇼핑</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#40365c"></span>숙소</span>
                 </div>
             </div>
         </section>
@@ -218,16 +528,16 @@
         <!-- 탭 3: 일본 지명·주소 자동 검색 장소 추가 -->
         <!-- =============================================================== -->
         <section id="tab-add" class="tab-panel hidden space-y-3.5">
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 space-y-4">
+            <div class="paper-card p-4 shadow-sm border border-amber-900/10 space-y-4">
                 <div class="text-center">
-                    <h2 class="text-base font-extrabold text-[#192640]">일본 장소 검색 및 자동 추가</h2>
+                    <h2 class="text-base font-extrabold text-[#16233c]">일본 장소 검색 및 자동 추가</h2>
                     <p class="text-xs text-slate-500 mt-0.5">가고 싶은 일본 가게 이름이나 주소를 검색하면 좌표가 자동으로 입력됩니다.</p>
                 </div>
 
                 <!-- 검색 입력창 -->
                 <div class="flex gap-2">
-                    <input id="search-place-input" type="text" placeholder="예: 나고야 이치란, 사카에 스시, 도쿄타워" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-[#192640]">
-                    <button id="btn-search-place" type="button" class="px-4 py-2.5 rounded-xl bg-[#b91c1c] hover:bg-red-800 active:scale-95 text-white text-xs font-extrabold transition shrink-0">
+                    <input id="search-place-input" type="text" placeholder="예: 나고야 이치란, 사카에 스시, 도쿄타워" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-[#16233c]">
+                    <button id="btn-search-place" type="button" class="px-4 py-2.5 rounded-xl bg-[#b3352c] hover:bg-red-800 active:scale-95 text-white text-xs font-extrabold transition shrink-0">
                         장소 검색
                     </button>
                 </div>
@@ -250,6 +560,7 @@
                                 <option value="4">4일차 (17일)</option>
                                 <option value="shopping">쇼핑 (캠핑·위스키·브랜드)</option>
                                 <option value="local">로컬 숨은곳</option>
+                                <option value="oden">로컬 오뎅바</option>
                             </select>
                         </div>
                         <div>
@@ -297,7 +608,7 @@
                         <input id="add-memo" type="text" placeholder="예: 밤 11시까지 영업, 현금 결제 추천" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
                     </div>
 
-                    <button type="submit" class="w-full py-3 rounded-xl bg-[#192640] hover:bg-slate-800 active:scale-95 text-amber-300 text-xs font-extrabold shadow-md transition">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-[#16233c] hover:bg-slate-800 active:scale-95 text-amber-300 text-xs font-extrabold shadow-md transition">
                         일정 및 지도에 바로 등록하기
                     </button>
                 </form>
@@ -308,9 +619,9 @@
         <!-- 탭 4: 친구들 단체 채팅방 (내 위치 바로 공유) -->
         <!-- =============================================================== -->
         <section id="tab-chat" class="tab-panel hidden">
-            <div class="bg-white rounded-2xl shadow-sm border border-amber-900/10 flex flex-col h-[70vh] min-h-[440px] overflow-hidden">
+            <div class="paper-card shadow-sm border border-amber-900/10 flex flex-col h-[70vh] min-h-[440px] overflow-hidden">
                 <!-- 채팅 상단 바 -->
-                <div class="p-3.5 bg-[#192640] text-white flex items-center justify-between gap-2">
+                <div class="p-3.5 bg-[#16233c] text-white flex items-center justify-between gap-2">
                     <div>
                         <h2 class="text-sm font-extrabold text-amber-300">나고야 친구 단체 채팅방</h2>
                         <p class="text-[11px] text-slate-300">쇼핑하다 흩어져도 내 위치를 바로 공유하세요.</p>
@@ -321,7 +632,7 @@
                 </div>
 
                 <!-- 메시지 표시 영역 -->
-                <div id="chat-messages" class="flex-1 p-3.5 overflow-y-auto space-y-2.5 bg-[#f9f6f0]">
+                <div id="chat-messages" class="flex-1 p-3.5 overflow-y-auto space-y-2.5 bg-[#f8f1e4]">
                     <div class="text-center text-[11px] text-slate-500 py-4">
                         채팅을 입력하거나 아래 버튼으로 내 현재 위치를 친구에게 보내보세요.
                     </div>
@@ -333,8 +644,8 @@
                         내 현재 위치 채팅방에 바로 보내기
                     </button>
                     <form id="chat-form" class="flex gap-2">
-                        <input id="chat-input" type="text" placeholder="친구에게 보낼 메시지를 입력하세요" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-[#192640]">
-                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#b91c1c] hover:bg-red-800 active:scale-95 text-white text-xs font-extrabold transition shrink-0">
+                        <input id="chat-input" type="text" placeholder="친구에게 보낼 메시지를 입력하세요" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-[#16233c]">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#b3352c] hover:bg-red-800 active:scale-95 text-white text-xs font-extrabold transition shrink-0">
                             전송
                         </button>
                     </form>
@@ -348,8 +659,8 @@
         <section id="tab-tools" class="tab-panel hidden space-y-4">
 
             <!-- 친구들 정산(더치페이) 및 환율 계산기 -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 space-y-3 text-center">
-                <h2 class="text-base font-extrabold text-[#192640]">친구 정산 및 환율 계산기</h2>
+            <div class="paper-card p-4 shadow-sm border border-amber-900/10 space-y-3 text-center">
+                <h2 class="text-base font-extrabold text-[#16233c]">친구 정산 및 환율 계산기</h2>
                 <p class="text-xs text-slate-500">식당이나 이자카야에서 나온 총 금액을 인원수로 바로 나눕니다.</p>
 
                 <div class="grid grid-cols-2 gap-2 text-left">
@@ -365,7 +676,7 @@
 
                 <div>
                     <label class="block text-[11px] font-bold text-slate-600 mb-1">총 결제 금액 (엔)</label>
-                    <input id="input-yen" type="number" placeholder="예: 8500" class="w-full text-center font-extrabold text-lg bg-white border-2 border-[#192640] rounded-xl py-2.5">
+                    <input id="input-yen" type="number" placeholder="예: 8500" class="w-full text-center font-extrabold text-lg bg-white border-2 border-[#16233c] rounded-xl py-2.5">
                 </div>
 
                 <div class="flex flex-wrap justify-center gap-1.5">
@@ -376,11 +687,11 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                    <div class="bg-[#192640] text-white rounded-xl p-3">
+                    <div class="bg-[#16233c] text-white rounded-xl p-3">
                         <div class="text-[11px] text-slate-300">전체 한국 돈</div>
                         <div id="output-total-krw" class="text-base font-extrabold text-amber-300 mt-0.5">0원</div>
                     </div>
-                    <div class="bg-[#b91c1c] text-white rounded-xl p-3">
+                    <div class="bg-[#b3352c] text-white rounded-xl p-3">
                         <div class="text-[11px] text-red-100">1인당 정산 금액</div>
                         <div id="output-per-person" class="text-base font-extrabold text-white mt-0.5">0원 (0엔)</div>
                     </div>
@@ -388,27 +699,28 @@
             </div>
 
             <!-- 현지 필수 일본어 회화 카드 -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 space-y-2.5 text-center">
-                <h2 class="text-base font-extrabold text-[#192640]">바로 보여주는 일본어 카드</h2>
-                <p class="text-xs text-slate-500">식당이나 쇼핑할 때 화면을 그대로 직원에게 보여주세요.</p>
+            <div class="paper-card p-4 shadow-sm border border-amber-900/10 space-y-2.5 text-center">
+                <h2 class="serif text-[15px] font-bold text-[#16233c]">바로 보여주는 일본어 카드</h2>
+                <p class="text-[11.5px] text-[#6b6255]">식당이나 쇼핑할 때 화면을 그대로 직원에게 보여주세요.</p>
+                <button type="button" onclick="switchTabTo('tab-phrases')" class="chip chip-on-shu w-full py-2">상황별 회화 63문장 전체 보기 (오뎅바·면세·긴급)</button>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                    <div class="p-3 rounded-xl bg-[#f9f6f0] border border-amber-900/10">
-                        <div class="text-[11px] font-bold text-[#b91c1c]">식당 입장 (2명 / 3명 / 4명)</div>
+                    <div class="p-3 rounded-xl bg-[#f8f1e4] border border-amber-900/10">
+                        <div class="text-[11px] font-bold text-[#b3352c]">식당 입장 (2명 / 3명 / 4명)</div>
                         <div class="text-base font-extrabold text-slate-900 mt-0.5">二人 / 三人 / 四人です</div>
                         <div class="text-[11px] text-slate-600 mt-0.5">후타리 / 산닌 / 요닌 데스</div>
                     </div>
-                    <div class="p-3 rounded-xl bg-[#f9f6f0] border border-amber-900/10">
-                        <div class="text-[11px] font-bold text-[#b91c1c]">한국어 메뉴판 있나요?</div>
+                    <div class="p-3 rounded-xl bg-[#f8f1e4] border border-amber-900/10">
+                        <div class="text-[11px] font-bold text-[#b3352c]">한국어 메뉴판 있나요?</div>
                         <div class="text-base font-extrabold text-slate-900 mt-0.5">韓国語メニューはありますか？</div>
                         <div class="text-[11px] text-slate-600 mt-0.5">칸코쿠고 메뉴와 아리마스카?</div>
                     </div>
-                    <div class="p-3 rounded-xl bg-[#f9f6f0] border border-amber-900/10">
-                        <div class="text-[11px] font-bold text-[#b91c1c]">면세 처리 가능한가요?</div>
+                    <div class="p-3 rounded-xl bg-[#f8f1e4] border border-amber-900/10">
+                        <div class="text-[11px] font-bold text-[#b3352c]">면세 처리 가능한가요?</div>
                         <div class="text-base font-extrabold text-slate-900 mt-0.5">免税できますか？</div>
                         <div class="text-[11px] text-slate-600 mt-0.5">멘제이 데키마스카?</div>
                     </div>
-                    <div class="p-3 rounded-xl bg-[#f9f6f0] border border-amber-900/10">
-                        <div class="text-[11px] font-bold text-[#b91c1c]">계산해 주세요</div>
+                    <div class="p-3 rounded-xl bg-[#f8f1e4] border border-amber-900/10">
+                        <div class="text-[11px] font-bold text-[#b3352c]">계산해 주세요</div>
                         <div class="text-base font-extrabold text-slate-900 mt-0.5">お会計お願いします</div>
                         <div class="text-[11px] text-slate-600 mt-0.5">오카이케이 오네가이시마스</div>
                     </div>
@@ -416,8 +728,8 @@
             </div>
 
             <!-- 1월 나고야 핵심 꿀팁 -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 space-y-2.5 text-center">
-                <h2 class="text-base font-extrabold text-[#192640]">1월 나고야 필수 여행 꿀팁</h2>
+            <div class="paper-card p-4 shadow-sm border border-amber-900/10 space-y-2.5 text-center">
+                <h2 class="text-base font-extrabold text-[#16233c]">1월 나고야 필수 여행 꿀팁</h2>
                 <div class="space-y-2 text-left text-xs leading-relaxed">
                     <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/70">
                         <div class="font-extrabold text-amber-950 mb-0.5">1. 주말 필수템 도니치 에코티켓 (620엔)</div>
@@ -435,37 +747,136 @@
             </div>
         </section>
 
+        <!-- =============================================================== -->
+        <!-- 탭 6: 인스타·유튜브 일본 필수 쇼핑 & 먹거리 체크리스트 -->
+        <!-- =============================================================== -->
+        <section id="tab-checklist" class="tab-panel hidden space-y-3">
+
+            <div class="paper-card p-3.5 space-y-2.5">
+                <div class="sec-head">
+                    <span class="sec-mark"></span>
+                    <h2>인스타·유튜브 일본 필수 쇼핑 &amp; 먹거리</h2>
+                    <span class="sec-jp">買物 · 食</span>
+                </div>
+                <p class="text-[11.5px] text-[#4a463d] leading-relaxed">
+                    유튜브·인스타·공식몰·매거진에서 <b>실제로 소개된 것만</b> 모았습니다.
+                    살 것은 눌러서 체크해 두면 이 기기에 저장되고, <b class="text-[#b3352c]">출처 링크</b>를 누르면 원문이 열립니다.
+                </p>
+                <div class="flex items-center gap-2 pt-0.5">
+                    <div class="flex-1 h-1.5 bg-[#e9dfcd] rounded-full overflow-hidden">
+                        <div id="ck-progress-bar" class="h-full bg-[#b3352c]" style="width:0%;transition:width .25s ease"></div>
+                    </div>
+                    <span id="ck-progress-text" class="text-[11px] font-extrabold text-[#16233c] whitespace-nowrap">0 / 0</span>
+                    <button id="ck-reset" type="button" class="chip" style="padding:0.3rem 0.5rem;font-size:0.62rem">초기화</button>
+                </div>
+                <div id="ck-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                    <button type="button" data-ck="all" class="ck-btn chip chip-on">전체</button>
+                    <button type="button" data-ck="돈키호테" class="ck-btn chip">돈키호테</button>
+                    <button type="button" data-ck="드럭스토어" class="ck-btn chip">드럭스토어</button>
+                    <button type="button" data-ck="편의점" class="ck-btn chip">편의점</button>
+                    <button type="button" data-ck="나고야 한정" class="ck-btn chip">나고야 한정</button>
+                    <button type="button" data-ck="먹거리" class="ck-btn chip">나고야 먹거리</button>
+                    <button type="button" data-ck="기념품" class="ck-btn chip">기념품</button>
+                </div>
+            </div>
+
+            <div id="ck-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+            <div class="paper-card p-3.5">
+                <div class="sec-head">
+                    <span class="sec-mark"></span>
+                    <h2>면세·쇼핑 실전 메모</h2>
+                    <span class="sec-jp">免税</span>
+                </div>
+                <ul class="space-y-1.5 text-[11.5px] text-[#4a463d] leading-relaxed">
+                    <li>· 면세는 한 매장에서 <b>5,000엔(세전) 이상</b>이 기준입니다. 여권 실물을 챙기고 계산대에서 먼저 꺼내 보여주세요.</li>
+                    <li>· 돈키호테는 매장마다 재고·가격이 다릅니다. 사카에 본점(24시간)과 나고야역 앞 대형점을 비교해 보세요.</li>
+                    <li>· 위스키·술은 면세여도 기내 반입(1인 1L)과 위탁 수하물 규정을 함께 확인해야 합니다.</li>
+                    <li>· 겨울 한정 생과자는 유통기한이 짧습니다. 우이로·시로코산도·피요린은 마지막 날, 유카리·랑그도샤는 미리 사도 됩니다.</li>
+                    <li>· 고기·과일 등 검역 대상 식품은 반입 규정이 따로 있으니 선물용은 과자·센베이 쪽이 안전합니다.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 탭 7: 일본어 회화첩 (상황별 · 복사 기능) -->
+        <!-- =============================================================== -->
+        <section id="tab-phrases" class="tab-panel hidden space-y-3">
+
+            <div class="paper-card p-3.5 space-y-2.5">
+                <div class="sec-head">
+                    <span class="sec-mark"></span>
+                    <h2>일본어 회화첩</h2>
+                    <span class="sec-jp">会話帖</span>
+                </div>
+                <p class="text-[11.5px] text-[#4a463d] leading-relaxed">
+                    화면을 그대로 직원에게 보여줘도 되고, 문장 카드를 누르면 <b>일본어가 복사</b>됩니다.
+                    발음은 한국어로 읽은 소리, 아래는 뜻입니다.
+                </p>
+                <div id="ph-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" data-ph="all" class="ph-btn chip chip-on">전체</button>
+                    <button type="button" data-ph="오뎅바·이자카야" class="ph-btn chip">오뎅바·이자카야</button>
+                    <button type="button" data-ph="식당·웨이팅·결제" class="ph-btn chip">식당·웨이팅·결제</button>
+                    <button type="button" data-ph="쇼핑·면세" class="ph-btn chip">쇼핑·면세</button>
+                    <button type="button" data-ph="교통·길찾기" class="ph-btn chip">교통·길찾기</button>
+                    <button type="button" data-ph="숙소" class="ph-btn chip">숙소</button>
+                    <button type="button" data-ph="긴급상황" class="ph-btn chip">긴급상황</button>
+                </div>
+                <div id="ph-count" class="text-[10.5px] text-[#8a8375]"></div>
+            </div>
+
+            <div id="ph-list" class="space-y-2.5"></div>
+
+            <div class="paper-card p-3.5 text-[11px] text-[#6b6255] leading-relaxed">
+                <div class="sec-head" style="margin-bottom:0.5rem">
+                    <span class="sec-mark"></span>
+                    <h2>한 줄 요령</h2>
+                    <span class="sec-jp">心得</span>
+                </div>
+                오뎅바·이자카야는 대부분 <b>오토오시(お通し, 자릿세 성격의 기본 안주)</b>가 나옵니다. 계산서에 낯선 항목이 있어도 실수가 아니에요.
+                주문은 손가락으로 메뉴를 가리키며 「これ、ください(코레, 쿠다사이)」면 충분합니다.
+            </div>
+        </section>
+
     </main>
 
-    <!-- 모바일 하단 고정 5개 탭 네비게이션 바 -->
-    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-amber-900/15 z-40 shadow-[0_-4px_18px_rgba(0,0,0,0.06)]">
-        <div class="max-w-3xl mx-auto grid grid-cols-5 py-2 px-1">
+    <!-- 모바일 하단 고정 7개 탭 네비게이션 바 -->
+    <nav class="fixed bottom-0 left-0 right-0 nav-shell z-40">
+        <div class="max-w-3xl mx-auto grid grid-cols-7 py-1.5 px-1">
             <button type="button" data-tab="tab-schedule" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-                <span class="text-[11px] font-extrabold">일정·맛집</span>
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                <span class="text-[10px] font-extrabold">일정</span>
+            </button>
+            <button type="button" data-tab="tab-checklist" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H5v14h14V9h-4V5z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 3-3"></path></svg>
+                <span class="text-[10px] font-extrabold">쇼핑</span>
+            </button>
+            <button type="button" data-tab="tab-phrases" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.4 8.4 0 01-9 8.4 9 9 0 01-4-.9L3 21l1.6-4.1A8.4 8.4 0 013 11.5 8.4 8.4 0 0112 3a8.4 8.4 0 019 8.5z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 10h.01M12.5 10h.01M15.5 10h.01"></path></svg>
+                <span class="text-[10px] font-extrabold">회화</span>
             </button>
             <button type="button" data-tab="tab-map" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                <span class="text-[11px] font-extrabold">지도</span>
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span class="text-[10px] font-extrabold">지도</span>
             </button>
             <button type="button" data-tab="tab-add" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-                <span class="text-[11px] font-extrabold">장소추가</span>
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                <span class="text-[10px] font-extrabold">추가</span>
             </button>
             <button type="button" data-tab="tab-chat" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                <span class="text-[11px] font-extrabold">친구채팅</span>
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                <span class="text-[10px] font-extrabold">채팅</span>
             </button>
             <button type="button" data-tab="tab-tools" class="nav-tab-btn flex flex-col items-center justify-center py-1 transition">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                <span class="text-[11px] font-extrabold">여행도구</span>
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                <span class="text-[10px] font-extrabold">도구</span>
             </button>
         </div>
     </nav>
 
     <!-- 알림 토스트 메시지 (브라우저 기본 경고창 대체) -->
     <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
-        <div id="toast-message" class="bg-[#192640] text-amber-300 border border-amber-400/50 text-xs font-bold px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap">
+        <div id="toast-message" class="bg-[#16233c] text-amber-300 border border-amber-400/50 text-xs font-bold px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap">
             알림 메시지
         </div>
     </div>
@@ -1178,11 +1589,458 @@
             }
         ];
 
+        // =========================================================================
+        // 1-B. 2026년 12월 추가분 — 나고야 로컬 오뎅바 8곳 + 보강 장소 5곳
+        //      (가게명·주소·영업시간·대표메뉴는 2026-12-01 각 가게 공식/전문 매체로 확인)
+        // =========================================================================
+        const NEW_PLACES_2027 = [
+            // ---------- 로컬 오뎅바 (day: "oden") ----------
+            {
+                id: "oden-1",
+                day: "oden",
+                dayLabel: "로컬 오뎅바 · 1949년 창업",
+                time: "평일 17:00 ~ 22:00",
+                category: "주점",
+                rating: 4.5,
+                name: "시마쇼 (미소오뎅 원조 노포)",
+                jpName: "島正",
+                address: "愛知県名古屋市中区栄2-1-19",
+                lat: 35.16729,
+                lng: 136.89868,
+                cost: "도테야키 모둠 1,450엔 · 자릿세 440엔 · 1인 3,000~4,000엔",
+                recommend: "도테야키(미소오뎅) 모둠 — 대근·계란·규스지·두부·곤약·토란 6종 + 병맥주",
+                youtubeTip: "1949년 창업, 미소오뎅(도테야키)의 기준점. 사흘 이상 묵혀 밴 대근이 시그니처. 1층 카운터는 예약 불가라 오픈런 필수. ★1/16(토)·1/17(일)·공휴일은 휴무 — 이번 여행은 1/14(목)·1/15(금) 저녁에만 가능!",
+                sources: [
+                    { label: "공식", url: "https://shimasho.biz/", type: "of" },
+                    { label: "미소오뎅 5선", url: "https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/", type: "" },
+                    { label: "오뎅 15선", url: "https://nagoya-meshi.com/recommend/izakaya/matome-oden", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "oden-2",
+                day: "oden",
+                dayLabel: "로컬 오뎅바 · 주말 낮부터",
+                time: "12:00 ~ 23:00 (금·토 ~24:00)",
+                category: "주점",
+                rating: 4.1,
+                name: "오뎅야 타케시 사카에점",
+                jpName: "おでん屋たけし 名古屋栄店",
+                address: "愛知県名古屋市中区栄3-13-8 KUBO-BLDG 1F",
+                lat: 35.16669,
+                lng: 136.90565,
+                cost: "대근 286엔 · 계란 220엔 · 1인 3,000~4,000엔",
+                recommend: "아고다시(날치 다시) 오뎅 대근·계란에 일본주 한 잔",
+                youtubeTip: "큰 등불이 표지. 낮 12시부터 열어서 3일차(1/16 토) 쇼핑 사이 낮술로 최적. 사카에역 7번 출구 도보 7분. 인기 시간대는 대기 있음.",
+                sources: [
+                    { label: "공식", url: "https://alwayssaisei.co.jp/oden/", type: "of" },
+                    { label: "오뎅 15선", url: "https://nagoya-meshi.com/recommend/izakaya/matome-oden", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "oden-3",
+                day: "oden",
+                dayLabel: "로컬 오뎅바 · 미소×와인",
+                time: "평일 16:00~23:00 / 토·일·공휴일 13:00~23:00",
+                category: "주점",
+                rating: 4.3,
+                name: "오뎅&와인 카모시야",
+                jpName: "おでん＆ワイン カモシヤ",
+                address: "愛知県名古屋市中区錦3-16-8 森万ビル1F",
+                lat: 35.17077,
+                lng: 136.90776,
+                cost: "대근 308엔 · 1인 3,000~6,000엔",
+                recommend: "나카모 적미소 + 시지미·소고기 혼합 다시 오뎅, 잔술 와인 페어링",
+                youtubeTip: "소믈리에 출신 오너가 와인에 맞춰 미소 단맛을 줄인 스타일. 사카에역 3번 출구 3분. 토·일은 13시부터라 4일차(1/17) 점심 전에도 가능.",
+                sources: [
+                    { label: "공식", url: "https://www.kamoshiya.jp/", type: "of" },
+                    { label: "오뎅 15선", url: "https://nagoya-meshi.com/recommend/izakaya/matome-oden", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "oden-4",
+                day: "oden",
+                dayLabel: "로컬 오뎅바 · 나고야역 직결",
+                time: "11:00 ~ 22:00 (매일)",
+                category: "주점",
+                rating: 4.2,
+                name: "야마토라 (역 직결 미소오뎅)",
+                jpName: "山虎",
+                address: "愛知県名古屋市中村区名駅3-28-12 大名古屋ビルヂング3F",
+                lat: 35.17171,
+                lng: 136.88443,
+                cost: "오뎅 4종 모둠 1,000엔~ · 평일 런치 미소오뎅 정식 1,200엔",
+                recommend: "규스지 다시를 이어 끓인 미소오뎅 + 나고야메시 사이드",
+                youtubeTip: "나고야역과 바로 연결돼 비 오는 날·짐 많은 날 최고. 11시부터 영업해 4일차 출국 전 점심 오뎅으로 딱. 토·일은 통영업(11:00~22:00).",
+                sources: [
+                    { label: "미소오뎅 5선", url: "https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "oden-5",
+                day: "oden",
+                dayLabel: "로컬 오뎅바 · 서서 먹기",
+                time: "평일 11:30~14:00 / 17:00~23:00 · 토 16:00~23:00 · 일 16:00~22:00",
+                category: "주점",
+                rating: 4.2,
+                name: "사카바 오린 후시미점",
+                jpName: "酒場 おりん 伏見店",
+                address: "愛知県名古屋市中区栄1-5-21 ダイワロイネットホテル名古屋伏見 1F",
+                lat: 35.1677,
+                lng: 136.89644,
+                cost: "스탠딩 한정 '오린 세트' 1,000엔 · 1인 1,000~2,000엔",
+                recommend: "대근+붉은 생강 튀김 오뎅에 토로로 다시마를 올린 오린 세트",
+                youtubeTip: "입구 오른쪽이 서서 먹는 스탠딩 자리 — 세트는 여기서만 주문됩니다. 후시미역 6번 출구 2분, 1일차 사카에 동선에서 한 정거장.",
+                sources: [
+                    { label: "오뎅 15선", url: "https://nagoya-meshi.com/recommend/izakaya/matome-oden", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "oden-6",
+                day: "oden",
+                dayLabel: "로컬 오뎅바 · 심야",
+                time: "월~목 17:00~24:00 · 금·토 17:00~25:00 · 일 17:00~23:00",
+                category: "주점",
+                rating: 4.1,
+                name: "가나야마 오뎅 쿠시아게 데에몬",
+                jpName: "金山おでん 串揚げ でーもん",
+                address: "愛知県名古屋市熱田区金山町1-2-13",
+                lat: 35.14186,
+                lng: 136.90213,
+                cost: "1인 3,000~4,000엔 (음료 포함 코스 4,000엔~)",
+                recommend: "바지락 다시 오뎅과 미소 오뎅 두 가지 + 쿠시아게",
+                youtubeTip: "가나야마역 1분, 새벽까지. 3일차 아쓰타 신궁·도쿠가와엔 동선 뒤 저녁으로 붙이기 좋습니다(1/16 토요일은 25시까지).",
+                sources: [
+                    { label: "미소오뎅 5선", url: "https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "oden-7",
+                day: "oden",
+                dayLabel: "로컬 오뎅바 · 카운터 16석",
+                time: "16:30 ~ 23:00 (L.O 22:00)",
+                category: "주점",
+                rating: 4.0,
+                name: "쿠시카츠 러블리",
+                jpName: "串かつラブリー",
+                address: "愛知県名古屋市東区東桜1-9-1",
+                lat: 35.17279,
+                lng: 136.91042,
+                cost: "쿠시카츠 1개 170엔대 · 1인 3,000엔 안팎",
+                recommend: "미소오뎅 + 미소 쿠시카츠(튀김을 미소 냄비에 담근 스타일)",
+                youtubeTip: "예약 불가·현금 위주 동네 가게. 사카에역 3분. 줄이 길면 오뎅야 타케시로 2차 이동하면 됩니다.",
+                sources: [
+                    { label: "미소오뎅 5선", url: "https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "oden-8",
+                day: "oden",
+                dayLabel: "로컬 오뎅바 · 오스 상점가",
+                time: "11:00 ~ 21:00 (매일)",
+                category: "주점",
+                rating: 4.0,
+                name: "옛날 야바톤 오스 (미소오뎅 이자카야)",
+                jpName: "昔の矢場とん 大須",
+                address: "愛知県名古屋市中区大須2-21-32",
+                lat: 35.15953,
+                lng: 136.89986,
+                cost: "안주 세트 1,200~2,000엔 · 쿠시카츠 1개 170엔",
+                recommend: "미소오뎅 3종 모둠 + 미소 쿠시카츠 + 생맥주",
+                youtubeTip: "야바톤이 내는 낮술집. 오스 관음·상점가 바로 옆이라 1일차 오스 산책 중 들르기 좋고, 주말에도 매일 영업합니다.",
+                sources: [
+                    { label: "가게 정보", url: "https://www.hotpepper.jp/strJ001260432/", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=500&q=80"
+            },
+
+            // ---------- 먹거리·기념품 보강 (5곳) ----------
+            {
+                id: "new-1",
+                day: "1",
+                dayLabel: "1일차 · 1월 14일",
+                time: "도착 후 바로",
+                category: "음식",
+                rating: 4.3,
+                name: "나고야 우마이몬도리 (역 구내 먹거리 거리)",
+                jpName: "名古屋うまいもん通り",
+                address: "愛知県名古屋市中村区名駅1-1-4 JR名古屋駅構内",
+                lat: 35.17099,
+                lng: 136.88292,
+                cost: "1인 1,000~4,500엔",
+                recommend: "미센 타이완 라멘 · 야바톤 미소카츠 · 마루야 히츠마부시 · 에키카마 키시멘",
+                youtubeTip: "짐 맡기고 첫 끼를 여기서 해결. 17개 점포가 한자리에 있어 취향이 갈려도 OK. 에스카 지하상가도 바로 연결.",
+                sources: [
+                    { label: "나고야메시 가이드", url: "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "new-2",
+                day: "3",
+                dayLabel: "3일차 · 1월 16일",
+                time: "오전 11시 30분 ~",
+                category: "음식",
+                rating: 4.6,
+                name: "아쓰타 호라이켄 신궁점 (1873년 원조)",
+                jpName: "あつた蓬莱軒 神宮店",
+                address: "愛知県名古屋市熱田区神宮2-10-26",
+                lat: 35.12235,
+                lng: 136.90852,
+                cost: "히츠마부시 4,000~5,000엔대",
+                recommend: "원조 히츠마부시 — 그대로 / 양념 / 오차즈케 3단계",
+                youtubeTip: "아쓰타 신궁 도보 3분. 신궁점은 화요일·2·4번째 월요일 휴무라 1/16(토)은 영업. 본점(수요일 휴무)보다 대기가 짧은 편. 좌석 예약 불가.",
+                sources: [
+                    { label: "공식", url: "https://www.houraiken.com/", type: "of" },
+                    { label: "나고야메시 가이드", url: "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "new-3",
+                day: "extra",
+                dayLabel: "별도 추천 주점",
+                time: "17:00 ~ 24:00 (L.O 23:00)",
+                category: "주점",
+                rating: 4.4,
+                name: "테바사키 무쓰미 본점",
+                jpName: "手羽先むつみ 本店",
+                address: "愛知県名古屋市中区栄3-8-125",
+                lat: 35.16724,
+                lng: 136.90509,
+                cost: "1인 2,000~3,000엔 + 자릿세 250엔",
+                recommend: "소금·간장 담백한 테바사키와 생맥주",
+                youtubeTip: "야마짱(후추)·후라이보(간장 원조)와 또 다른 담백 계열. 현지 단골이 많은 사카에 노포로, 1/15(금) 저녁 후보.",
+                sources: [
+                    { label: "상세 정리", url: "https://notetrip.tistory.com/entry/nagoya-restaurants", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "new-4",
+                day: "shopping",
+                dayLabel: "쇼핑 · 오스 상점가",
+                time: "10:00 ~ 19:00 전후",
+                category: "쇼핑",
+                rating: 4.3,
+                name: "오스 우이로 본점 (막대 우이로)",
+                jpName: "大須ういろ 本店",
+                address: "愛知県名古屋市中区大須2-18-42",
+                lat: 35.15899,
+                lng: 136.90042,
+                cost: "우이로바 5본 864엔 · 우이로 모나카 3개 864엔",
+                recommend: "아이스크림처럼 막대에 꽂힌 '우이로바'와 먹을 때 조립하는 우이로 모나카",
+                youtubeTip: "1947년 오스 관음 문전에서 시작한 우이로 전문점. 사진 잘 나오고 가벼워서 가벼운 선물용으로 최고. 냉장고에 넣지 마세요.",
+                sources: [
+                    { label: "나고야 관광 공식", url: "https://www.nagoya-info.jp/ko/souvenir/detail/35", type: "of" },
+                    { label: "기념품 랭킹", url: "https://mano-blog.com/nagoya-souvenir-list/", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1554797589-7241bb691973?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: "new-5",
+                day: "shopping",
+                dayLabel: "쇼핑 · 나고야역",
+                time: "10:00 ~ 20:00 (PLUSTA 6:15~22:00)",
+                category: "쇼핑",
+                rating: 4.4,
+                name: "나고야역 기념품 성지 (타카시마야 B1 명과백선)",
+                jpName: "JR名古屋タカシマヤ B1 銘菓百選・PLUSTA",
+                address: "愛知県名古屋市中村区名駅1-1-4",
+                lat: 35.17075,
+                lng: 136.88342,
+                cost: "유카리 8매 691엔 · 우이로 한입 5개 518엔~",
+                recommend: "유카리·시루코산도·오구라토스트 랑그도샤·피요린을 한 번에",
+                youtubeTip: "마지막 날 오전에 여유 있게 고르는 코스. 오후 4시 이후엔 줄이 길어집니다. 생과자는 당일, 유카리는 미리 사도 OK.",
+                sources: [
+                    { label: "기념품 랭킹", url: "https://mano-blog.com/nagoya-souvenir-list/", type: "" },
+                    { label: "역 매장 안내", url: "https://centralnagoya.site/ko/column/nagoya-station-souvenirs-where-to-buy/", type: "" }
+                ],
+                image: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=500&q=80"
+            }
+        ];
+
+        // =========================================================================
+        // 1-C. 인스타·유튜브 필수 쇼핑 & 먹거리 체크리스트 (출처 링크 포함)
+        // =========================================================================
+        const CHECKLIST_ITEMS = [
+            // --- 돈키호테 ---
+            { id: "donki-1", cat: "돈키호테", name: "오리히로 곤약젤리", jp: "オリヒロ 蒟蒻ゼリー", price: "24개입 약 259엔", note: "쫀득한 식감, 냉장고에 넣어 두면 여행 중 간식. 통관이 신경 쓰이면 컵형보다 튜브·파우치형으로.", src: [["직접 먹어본 BEST10", "https://m.blog.naver.com/duckee22/224412785152", ""], ["오키TV 쇼핑 30", "https://www.youtube.com/watch?v=gjzivyuQYSc", "yt"]] },
+            { id: "donki-2", cat: "돈키호테", name: "부르봉 알포트 초콜릿", jp: "ブルボン アルフォート", price: "170~185엔", note: "사무실 나눠주기 1순위. 낱개 포장이라 가방에서 안 부서집니다.", src: [["직접 먹어본 BEST10", "https://m.blog.naver.com/duckee22/224412785152", ""], ["간식·약장 20선", "https://www.youtube.com/watch?v=CovgFLSy7SY", "yt"]] },
+            { id: "donki-3", cat: "돈키호테", name: "표고버섯 스낵", jp: "しいたけスナック", price: "110g 약 647엔", note: "유튜브에서 소개된 뒤 품절 대란. 짭짤·바삭해서 맥주 안주로 최고, 가격값 합니다.", src: [["직접 먹어본 BEST10", "https://m.blog.naver.com/duckee22/224412785152", ""], ["오키TV 쇼핑 30", "https://www.youtube.com/watch?v=gjzivyuQYSc", "yt"]] },
+            { id: "donki-4", cat: "돈키호테", name: "카무카무 레몬 캔디", jp: "カムカム レモン", price: "소용량 100엔대", note: "신맛이 확실하고 살짝 씹히는 식감. 신맛 좋아하면 여러 개 사세요.", src: [["직접 먹어본 BEST10", "https://m.blog.naver.com/duckee22/224412785152", ""]] },
+            { id: "donki-5", cat: "돈키호테", name: "메이지 죽순·버섯 초코", jp: "明治 たけのこの里・きのこの山", price: "200엔대", note: "초코송이 원조. 말차맛이 특히 인기. 봉지형이 나눠주기 편합니다.", src: [["직접 먹어본 BEST10", "https://m.blog.naver.com/duckee22/224412785152", ""]] },
+            { id: "donki-6", cat: "돈키호테", name: "일본 한정 킷캣 (말차·딸기)", jp: "キットカット 抹茶", price: "300엔 안팎", note: "드럭스토어가 돈키보다 싼 경우가 많아요. 말차·스트로베리치즈케이크 추천.", src: [["드럭스토어 10선", "https://www.youtube.com/watch?v=fcYl4xnztD8", "yt"], ["간식·약장 20선", "https://www.youtube.com/watch?v=CovgFLSy7SY", "yt"]] },
+            { id: "donki-7", cat: "돈키호테", name: "타마고니 카케루 오쇼유 (계란간장)", jp: "卵にかけるおしょうゆ", price: "599엔", note: "밥 위에 날계란 + 한 스푼이면 아침 해결. 숙소 조식용으로 좋습니다.", src: [["직접 먹어본 BEST10", "https://m.blog.naver.com/duckee22/224412785152", ""], ["사유리 돈키 30종", "https://www.youtube.com/watch?v=fRY5dMlPKyM", "yt"]] },
+            { id: "donki-8", cat: "돈키호테", name: "산토리 각쿠빈 (하이볼용)", jp: "サントリー 角瓶", price: "700ml 1,500엔 안팎", note: "이자카야 하이볼 맛을 숙소에서. 술은 기내 반입 1L·위탁 규정을 꼭 확인하세요.", src: [["전소미 돈키 전문가", "https://www.youtube.com/watch?v=32hTUl84AGo", "yt"], ["오키TV 쇼핑 30", "https://www.youtube.com/watch?v=gjzivyuQYSc", "yt"]] },
+
+            // --- 드럭스토어 ---
+            { id: "drug-1", cat: "드럭스토어", name: "센카 퍼펙트휩", jp: "専科 パーフェクトホイップ", price: "약 500엔", note: "일본 세안제 스테디셀러. 가볍고 싸서 여러 개 사도 부담 없음.", src: [["현지인 드럭스토어 완결판", "https://www.youtube.com/watch?v=H6-mnFOKeeA", "yt"], ["드럭스토어 10선", "https://www.youtube.com/watch?v=fcYl4xnztD8", "yt"]] },
+            { id: "drug-2", cat: "드럭스토어", name: "로토 안약 (비타민·쿨링)", jp: "ロート ビタミン", price: "약 1,000엔", note: "여행 중 피로한 눈에. 쿨링감이 강하니 처음엔 한 방울부터.", src: [["드럭스토어 10선", "https://www.youtube.com/watch?v=fcYl4xnztD8", "yt"], ["공식", "https://www.rohto.co.jp/", "of"]] },
+            { id: "drug-3", cat: "드럭스토어", name: "하다라보 고쿠쥰 로션", jp: "肌ラボ 極潤", price: "1,000엔대", note: "1월 나고야는 건조합니다. 숙소에서 바로 쓰는 보습 로션.", src: [["드럭스토어 10선", "https://www.youtube.com/watch?v=fcYl4xnztD8", "yt"]] },
+            { id: "drug-4", cat: "드럭스토어", name: "멘소레담 립밤", jp: "メンソレータム リップ", price: "약 100엔", note: "입술 트는 겨울 여행 필수. 편의점에도 있어서 급하면 바로.", src: [["현지인 드럭스토어 완결판", "https://www.youtube.com/watch?v=H6-mnFOKeeA", "yt"], ["드럭스토어 10선", "https://www.youtube.com/watch?v=fcYl4xnztD8", "yt"]] },
+            { id: "drug-5", cat: "드럭스토어", name: "휴족시간 (발 시트)", jp: "休足時間", price: "700~800엔", note: "하루 2만 보 걷는 날 밤에 붙이고 자면 다음 날이 다릅니다. 여행 중 사용템.", src: [["간식·약장 20선", "https://www.youtube.com/watch?v=CovgFLSy7SY", "yt"]] },
+            { id: "drug-6", cat: "드럭스토어", name: "살롱파스 (동전파스)", jp: "サロンパス", price: "80매 798엔", note: "어깨·허리 결림에. 80매 대용량이 가성비 최고.", src: [["드럭스토어 10선", "https://www.youtube.com/watch?v=fcYl4xnztD8", "yt"], ["공식", "https://www.hisamitsu.co.jp/", "of"]] },
+            { id: "drug-7", cat: "드럭스토어", name: "비오레 UV 아쿠아리치", jp: "ビオレUV アクアリッチ", price: "약 700엔", note: "겨울 자외선+건조 대비. 끈적임이 적어 남녀 모두 무난.", src: [["드럭스토어 10선", "https://www.youtube.com/watch?v=fcYl4xnztD8", "yt"], ["공식", "https://www.biore.com/", "of"]] },
+            { id: "drug-8", cat: "드럭스토어", name: "용각산 목캔디", jp: "龍角散ののど飴", price: "약 300엔", note: "건조한 비행기·숙소에서 목 보호. 약한 허브맛이라 부담 없음.", src: [["드럭스토어 10선", "https://www.youtube.com/watch?v=fcYl4xnztD8", "yt"], ["공식", "https://www.ryukakusan.co.jp/", "of"]] },
+            { id: "drug-9", cat: "드럭스토어", name: "오타이산 (위장약)", jp: "太田胃散", price: "1,000엔대", note: "기름진 미소카츠·오뎅 뒤 과식 대비. 의약품이라 복용 중인 약이 있으면 약사와 상의.", src: [["간식·약장 20선", "https://www.youtube.com/watch?v=CovgFLSy7SY", "yt"]] },
+
+            // --- 편의점 ---
+            { id: "cv-1", cat: "편의점", name: "세븐일레븐 오요 브륄레", jp: "セブン オヨブリュレ", price: "300엔 안팎", note: "숟가락으로 톡 깨 먹는 재미. 편의점 디저트 중 최상위 평가.", src: [["편의점 간식 3일 후기", "https://www.youtube.com/watch?v=GL8CKBCnOMM", "yt"]] },
+            { id: "cv-2", cat: "편의점", name: "패밀리마트 치킨 (파미치키)", jp: "ファミチキ", price: "240엔 안팎", note: "바삭하고 기름진 맛. 숙소 맥주 안주로 정답.", src: [["FamilyMart 가이드", "https://www.youtube.com/watch?v=eKmbNclxhag", "yt"]] },
+            { id: "cv-3", cat: "편의점", name: "패밀리마트 양말", jp: "ファミマ 靴下", price: "300~500엔", note: "관광객 사이에서 기념품으로 뜬 아이템. 가볍고 실제로 씁니다.", src: [["FamilyMart 가이드", "https://www.youtube.com/watch?v=eKmbNclxhag", "yt"]] },
+            { id: "cv-4", cat: "편의점", name: "세븐 PB 코스메 (트웨인)", jp: "セブン トゥエイン", price: "8,000~10,000원대", note: "일본 편의점 한정 팔레트·틴트. 가볍고 귀여운 기념품.", src: [["뷰티유튜버 드럭스토어 하울", "https://www.youtube.com/watch?v=VOKnMsQ7Eps", "yt"]] },
+            { id: "cv-5", cat: "편의점", name: "편의점 오뎅 (겨울 한정)", jp: "コンビニおでん", price: "개당 80~150엔", note: "1월엔 미소다레를 같이 줍니다. 숙소 야식으로 최고 가성비.", src: [["오뎅 15선", "https://nagoya-meshi.com/recommend/izakaya/matome-oden", ""]] },
+            { id: "cv-6", cat: "편의점", name: "편의점 푸딩·카라멜 디저트", jp: "プリン", price: "200~300엔", note: "고소한 커스터드 계열이 강세. 아침 디저트로 하나씩.", src: [["편의점 간식 3일 후기", "https://www.youtube.com/watch?v=GL8CKBCnOmm", "yt"], ["야구선수 편의점 10", "https://www.youtube.com/watch?v=YBFAeIlFTX8", "yt"]] },
+
+            // --- 나고야 한정 ---
+            { id: "nag-1", cat: "나고야 한정", name: "반카쿠 유카리 (새우 센베이)", jp: "坂角総本舗 ゆかり", price: "8매 691엔 / 황금통 10매 918엔", note: "나고야역 판매 1위. 단 것을 싫어하는 분께 가장 안전한 선물.", src: [["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""], ["나고야 한정 14선", "https://nhtgourmet.com/nagoya-exclusive-souvenirs-top-14/", ""]] },
+            { id: "nag-2", cat: "나고야 한정", name: "아오야기 우이로 한입", jp: "青柳ういろう ひとくち", price: "5개 518엔 / 10개 1,080엔", note: "쫀득한 쌀가루 과자. 5가지 맛, 유통기한 20일.", src: [["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""], ["공식", "https://www.aoyagiuirou.co.jp/", "of"]] },
+            { id: "nag-3", cat: "나고야 한정", name: "생 시루코산도", jp: "松永製菓 生しるこサンド", price: "5개입 1,188엔", note: "팥+버터 비스킷의 고급형. 나고야 사람들의 소울과자.", src: [["한정 기념품 14선", "https://nhtgourmet.com/nagoya-exclusive-souvenirs-top-14/", ""], ["공식", "https://www.matsunaga-seika.co.jp/", "of"]] },
+            { id: "nag-4", cat: "나고야 한정", name: "오구라토스트 랑그도샤", jp: "東海寿 小倉トーストラングドシャ", price: "10매 1,240엔", note: "식빵 모양 쿠키에 팥 초콜릿. 나고야역 판매 3위.", src: [["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""], ["한정 기념품 14선", "https://nhtgourmet.com/nagoya-exclusive-souvenirs-top-14/", ""]] },
+            { id: "nag-5", cat: "나고야 한정", name: "피요린 (병아리 푸딩)", jp: "ぴよりん", price: "1개 500엔 안팎 · 당일 소비", note: "나고야역 명물. 오전에 나오면 오픈런, 오후엔 매진 잦음.", src: [["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""], ["JR도카이 기념품 25", "https://travel.jr-central.co.jp/plan/area/nagoya/omiyage/", ""]] },
+            { id: "nag-6", cat: "나고야 한정", name: "카에루 만주 (개구리 만주)", jp: "青柳総本家 カエルまんじゅう", price: "6개 945엔", note: "\"무사히 돌아오라(無事カエル)\" 뜻의 개구리 만주. 유통기한 30일.", src: [["필수 쇼핑 18선", "https://japaholic.kr/nagoya-must-buy-souvenirs-18-selection/", ""], ["JR도카이 기념품 25", "https://travel.jr-central.co.jp/plan/area/nagoya/omiyage/", ""]] },
+            { id: "nag-7", cat: "나고야 한정", name: "나고야 프린 (나고야코친 푸딩)", jp: "名古屋プリン", price: "개당 400엔대", note: "나고야코친 달걀을 듬뿍 쓴 푸딩. 한정 판매처가 있어 미리 확인.", src: [["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""], ["선물 랭킹 2026", "https://nlab.itmedia.co.jp/research/articles/3974181/", ""]] },
+            { id: "nag-8", cat: "나고야 한정", name: "나고야 한정 자가리코 (테바사키맛)", jp: "じゃがりこ 手羽先味", price: "160g 1,080엔", note: "금샤치 패키지. 후추가 강해 맥주 안주로 딱.", src: [["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""], ["JR도카이 기념품 25", "https://travel.jr-central.co.jp/plan/area/nagoya/omiyage/", ""]] },
+
+            // --- 나고야 먹거리 ---
+            { id: "eat-1", cat: "먹거리", name: "히츠마부시", jp: "ひつまぶし", price: "4,000~5,000엔대", note: "①그대로 ②양념 ③오차즈케 3단계. 원조는 1873년 아쓰타 호라이켄.", src: [["공식", "https://www.houraiken.com/", "of"], ["어디서 먹을까", "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", ""]] },
+            { id: "eat-2", cat: "먹거리", name: "미소카츠", jp: "みそかつ", price: "1,500~2,000엔", note: "야바톤(1947)이 대표. '와라지'는 접시를 덮는 크기라 둘이 나눠 먹기.", src: [["공식", "https://www.yabaton.com/", "of"], ["나고야메시 가이드", "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", ""]] },
+            { id: "eat-3", cat: "먹거리", name: "테바사키 (닭날개 튀김)", jp: "手羽先唐揚げ", price: "5개 500~700엔", note: "야마짱은 후추 강함, 후라이보는 간장 원조. 취향 비교 재미.", src: [["공식(야마짱)", "https://www.yamachan.co.jp/", "of"], ["공식(후라이보)", "https://furaibou.com/", "of"]] },
+            { id: "eat-4", cat: "먹거리", name: "미소니코미 우동", jp: "味噌煮込みうどん", price: "1,600엔 안팎", note: "뚝배기 뚜껑에 덜어 식혀 먹는 게 현지 방식. 면이 단단한 게 정상.", src: [["공식(야마모토야)", "https://www.yamamoto-ya.co.jp/", "of"], ["나고야메시 가이드", "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", ""]] },
+            { id: "eat-5", cat: "먹거리", name: "키시멘", jp: "きしめん", price: "850엔 안팎", note: "납작 면. 아쓰타 신궁 경내 미야키시멘에서 겨울 야외 테이블이 정취.", src: [["공식(미야키시멘)", "https://miyakishimen.co.jp/", "of"], ["나고야메시 가이드", "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", ""]] },
+            { id: "eat-6", cat: "먹거리", name: "오구라토스트 · 모닝세트", jp: "小倉トースト・モーニング", price: "600~1,100엔", note: "11시 전 음료 한 잔이면 토스트가 따라옵니다(코메다 등). 나고야 아침 문화.", src: [["공식(코메다)", "https://www.komeda.co.jp/", "of"], ["토모토모 나고야 모닝", "https://www.youtube.com/watch?v=UFvM6ehbXV8", "yt"]] },
+            { id: "eat-7", cat: "먹거리", name: "타이완 라멘 (미센)", jp: "台湾ラーメン", price: "1,000엔 안팎", note: "얼큰 마늘 라멘. 덜 맵게 주문 가능. 해장용으로도 인기.", src: [["어디서 먹을까", "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", ""], ["IVE 레이 나고야", "https://www.youtube.com/watch?v=EkPheMm6g-E", "yt"]] },
+            { id: "eat-8", cat: "먹거리", name: "텐무스 (새우튀김 주먹밥)", jp: "天むす", price: "700~900엔", note: "이동 중 반 끼로 좋은 크기. 포장 가능한 집이 많습니다.", src: [["나고야메시 가이드", "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", ""]] },
+            { id: "eat-9", cat: "먹거리", name: "미소오뎅 · 도테야키", jp: "味噌おでん・どて焼き", price: "모둠 1,320~1,450엔", note: "1월 나고야의 저녁 필수. 시마쇼·카모시야·타케시는 아래 '로컬 오뎅바' 탭 참고.", src: [["미소오뎅 5선", "https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/", ""], ["공식(시마쇼)", "https://shimasho.biz/", "of"]] },
+            { id: "eat-10", cat: "먹거리", name: "오스 상점가 길거리 간식", jp: "大須食べ歩き", price: "300~800엔", note: "타코야키·미타라시 당고·와라비모찌. 1일차 오스 산책과 함께.", src: [["IVE 레이 나고야", "https://www.youtube.com/watch?v=EkPheMm6g-E", "yt"], ["끼리 오스상점가", "https://www.youtube.com/watch?v=BLjtq0Jk0lU", "yt"]] },
+            { id: "eat-11", cat: "먹거리", name: "콤팔 에비후라이 샌드위치", jp: "コンパル エビフライサンド", price: "1,200엔 안팎", note: "나고야 찻집 명물. 두툼한 새우튀김+양배추+소스의 조합.", src: [["어디서 먹을까", "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", ""]] },
+            { id: "eat-12", cat: "먹거리", name: "나고야코친 오야코동", jp: "名古屋コーチン 親子丼", price: "1,800엔 안팎", note: "쫄깃한 토종닭. 에스카·역 구내에서도 맛볼 수 있습니다.", src: [["나고야메시 가이드", "https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/", ""]] },
+
+            // --- 기념품 ---
+            { id: "gift-1", cat: "기념품", name: "츠케테미소 카케테미소", jp: "つけてみそかけてみそ", price: "400g · 200엔대", note: "나카모의 미소 소스. 집에서 미소카츠·오뎅에 뿌리면 나고야 맛 재현.", src: [["공식", "https://www.nakamo.co.jp/", "of"], ["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""]] },
+            { id: "gift-2", cat: "기념품", name: "반생 키시멘 · 미소니코미 우동", jp: "半生きしめん / 半生煮込みうどん", price: "1,134~1,404엔", note: "무겁지 않은 면 선물. 자취하는 친구에게 가장 실용적.", src: [["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""]] },
+            { id: "gift-3", cat: "기념품", name: "야마짱 환상의 테바사키 (포장)", jp: "世界の山ちゃん 幻の手羽先", price: "5본 583엔", note: "신칸센 안주로 최고. 냄새 강하니 밀봉 잘 해서.", src: [["공식", "https://www.yamachan.co.jp/", "of"], ["필수 쇼핑 18선", "https://japaholic.kr/nagoya-must-buy-souvenirs-18-selection/", ""]] },
+            { id: "gift-4", cat: "기념품", name: "오스 우이로바 (막대 우이로)", jp: "大須ういろ ウイロバー", price: "5본 864엔", note: "아이스크림 막대처럼 생긴 우이로. 사진 잘 나오고 가볍습니다.", src: [["나고야 관광 공식", "https://www.nagoya-info.jp/ko/souvenir/detail/35", "of"], ["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""]] },
+            { id: "gift-5", cat: "기념품", name: "나고야역 기념품 3대장 세트", jp: "ゆかり・赤福・小倉トーストラングドシャ", price: "각 691~1,240엔", note: "나고야역 판매 1~3위 조합. 실패 없는 회사 선물 세트.", src: [["기념품 랭킹", "https://mano-blog.com/nagoya-souvenir-list/", ""], ["역 매장 안내", "https://centralnagoya.site/ko/column/nagoya-station-souvenirs-where-to-buy/", ""]] }
+        ];
+
+        // =========================================================================
+        // 1-D. 일본어 회화첩 (상황별 · 일본어 원문 / 한국어 발음 / 뜻)
+        // =========================================================================
+        const PHRASE_GROUPS = [
+            {
+                group: "오뎅바·이자카야",
+                jp: "おでん・居酒屋",
+                items: [
+                    ["すみません、二人です。", "스미마센, 후타리데스", "저기요, 두 명이에요."],
+                    ["カウンター、空いていますか？", "카운타-, 아이테이마스카?", "카운터 자리 있나요?"],
+                    ["おでんの盛り合わせをください。", "오뎅노 모리아와세오 쿠다사이", "오뎅 모둠 주세요."],
+                    ["大根と玉子と牛すじ、お願いします。", "다이콘토 타마고토 규-스지, 오네가이시마스", "대근·계란·소고기곱창 오뎅 주세요."],
+                    ["これは何ですか？", "코레와 난데스카?", "이거 뭐예요?"],
+                    ["味噌おでんですか、だしおでんですか？", "미소오뎅데스카, 다시오뎅데스카?", "미소 오뎅인가요, 다시 오뎅인가요?"],
+                    ["生ビールを二つ、お願いします。", "나마비루오 후타츠, 오네가이시마스", "생맥주 두 잔 주세요."],
+                    ["日本酒のおすすめは何ですか？", "니혼슈노 오스스메와 난데스카?", "사케 추천은 뭐예요?"],
+                    ["熱燗でお願いします。", "아츠칸데 오네가이시마스", "따뜻하게 데워 주세요."],
+                    ["お通しは何ですか？", "오토-시와 난데스카?", "기본 안주(자릿세)는 뭐예요?"],
+                    ["これ、おかわりください。", "코레, 오카와리 쿠다사이", "이거 하나 더 주세요."],
+                    ["お会計、別々でお願いします。", "오카이케이, 베츠베츠데 오네가이시마스", "계산은 따로 해주세요."]
+                ]
+            },
+            {
+                group: "식당·웨이팅·결제",
+                jp: "食事・支払い",
+                items: [
+                    ["予約はできますか？", "요야쿠와 데키마스카?", "예약 되나요?"],
+                    ["何分くらい待ちますか？", "난푼쿠라이 마치마스카?", "몇 분 정도 기다려요?"],
+                    ["韓国語のメニューはありますか？", "칸코쿠고노 메뉴-와 아리마스카?", "한국어 메뉴판 있나요?"],
+                    ["これ、ください。", "코레, 쿠다사이", "이거 주세요. (메뉴를 가리키며)"],
+                    ["おすすめは何ですか？", "오스스메와 난데스카?", "추천 메뉴가 뭐예요?"],
+                    ["辛くしないでください。", "카라쿠 시나이데 쿠다사이", "맵지 않게 해주세요."],
+                    ["パクチー抜きでお願いします。", "파쿠치- 누키데 오네가이시마스", "고수 빼주세요."],
+                    ["アレルギーがあります。", "아레루기-가 아리마스", "알레르기가 있어요."],
+                    ["日本語が話せません。", "니혼고가 하나세마센", "일본어 못 해요."],
+                    ["現金だけですか？", "겐킨다케데스카?", "현금만 되나요?"],
+                    ["カードは使えますか？", "카-도와 츠카에마스카?", "카드 되나요?"],
+                    ["お会計、お願いします。", "오카이케이, 오네가이시마스", "계산해 주세요."],
+                    ["おいしかったです！", "오이시캇타데스", "맛있었어요!"]
+                ]
+            },
+            {
+                group: "쇼핑·면세",
+                jp: "買物・免税",
+                items: [
+                    ["免税できますか？", "멘제이 데키마스카?", "면세 되나요?"],
+                    ["パスポートは必要ですか？", "파스포-토와 히츠요-데스카?", "여권 필요해요?"],
+                    ["これ、在庫ありますか？", "코레, 자이코 아리마스카?", "이거 재고 있나요?"],
+                    ["違う色はありますか？", "치가우 이로와 아리마스카?", "다른 색 있나요?"],
+                    ["サイズはこれで合っていますか？", "사이즈와 코레데 앗테이마스카?", "사이즈 이게 맞나요?"],
+                    ["試着してもいいですか？", "시챠쿠 시테모 이-데스카?", "입어봐도 되나요?"],
+                    ["これはいくらですか？", "코레와 이쿠라데스카?", "이거 얼마예요?"],
+                    ["袋をください。", "후쿠로오 쿠다사이", "봉투 주세요."],
+                    ["別々に包んでください。", "베츠베츠니 츠츤데 쿠다사이", "따로 포장해 주세요."],
+                    ["クレジットカードで払えますか？", "쿠렛지트카-도데 하라에마스카?", "카드로 계산 되나요?"],
+                    ["お土産におすすめはどれですか？", "오미야게니 오스스메와 도레데스카?", "선물로 뭐가 좋아요?"]
+                ]
+            },
+            {
+                group: "교통·길찾기",
+                jp: "交通・道案内",
+                items: [
+                    ["名古屋駅までどう行けばいいですか？", "나고야에키마데 도- 이케바 이-데스카?", "나고야역까지 어떻게 가요?"],
+                    ["この電車、名古屋駅に行きますか？", "코노 덴샤, 나고야에키니 이키마스카?", "이 열차 나고야역 가나요?"],
+                    ["何番線ですか？", "난반센데스카?", "몇 번 승강장이에요?"],
+                    ["切符はどこで買えますか？", "깃푸와 도코데 카에마스카?", "표는 어디서 사요?"],
+                    ["一日乗車券はありますか？", "이치니치-조샤켄와 아리마스카?", "1일 승차권 있나요?"],
+                    ["ここまで歩いて何分ですか？", "코코마데 아루이테 난푼데스카?", "여기까지 걸어서 몇 분이에요?"],
+                    ["出口はどちらですか？", "데구치와 도치라데스카?", "출구는 어느 쪽이에요?"],
+                    ["乗り換えは必要ですか？", "노리카에와 히츠요-데스카?", "환승해야 하나요?"],
+                    ["タクシーを呼んでもらえますか？", "타쿠시-오 욘데 모라에마스카?", "택시 좀 불러 주시겠어요?"],
+                    ["写真を撮ってもらえますか？", "샤신오 톳테 모라에마스카?", "사진 좀 찍어 주시겠어요?"]
+                ]
+            },
+            {
+                group: "숙소",
+                jp: "宿泊",
+                items: [
+                    ["チェックイン、お願いします。", "체쿠인, 오네가이시마스", "체크인 할게요."],
+                    ["荷物を預かってもらえますか？", "니모츠오 아즈캇테 모라에마스카?", "짐 맡아 주실 수 있나요?"],
+                    ["Wi-Fiのパスワードは何ですか？", "와이파이노 파스와-도와 난데스카?", "와이파이 비밀번호 뭐예요?"],
+                    ["大浴場は何時までですか？", "다이요쿠조-와 난지마데데스카?", "대욕장 몇 시까지예요?"],
+                    ["タオルをもう一枚ください。", "타오루오 모- 이치마이 쿠다사이", "수건 한 장 더 주세요."],
+                    ["チェックアウトは何時ですか？", "체쿠아우토와 난지데스카?", "체크아웃 몇 시예요?"],
+                    ["荷物を宅配で送りたいです。", "니모츠오 타쿠하이데 오쿠리타이데스", "짐을 택배로 보내고 싶어요."],
+                    ["お湯が出ません。", "오유가 데마센", "온수가 안 나와요."]
+                ]
+            },
+            {
+                group: "긴급상황",
+                jp: "緊急",
+                items: [
+                    ["助けてください！", "타스케테 쿠다사이!", "도와주세요!"],
+                    ["救急車を呼んでください。", "큐-큐-샤오 욘데 쿠다사이", "구급차 불러 주세요."],
+                    ["病院はどこですか？", "뵤-인와 도코데스카?", "병원이 어디예요?"],
+                    ["警察を呼んでください。", "케이사츠오 욘데 쿠다사이", "경찰을 불러 주세요."],
+                    ["財布をなくしました。", "사이후오 나쿠시마시타", "지갑을 잃어버렸어요."],
+                    ["パスポートをなくしました。", "파스포-토오 나쿠시마시타", "여권을 잃어버렸어요."],
+                    ["気分が悪いです。", "기분가 와루이데스", "몸이 안 좋아요."],
+                    ["韓国語が話せる人はいますか？", "칸코쿠고가 하나세루 히토와 이마스카?", "한국어 할 수 있는 분 계세요?"],
+                    ["これは何の薬ですか？", "코레와 난노 쿠스리데스카?", "이거 무슨 약이에요?"]
+                ]
+            }
+        ];
+
         // 일차 및 테마별 요약 문구
         const DAY_SUMMARIES = {
             all: {
                 title: "나고야 3박 4일 전체 핵심 코스",
-                desc: "일정표, 로컬 숨은 명소, 별도 맛집, 캠핑·위스키·명품 쇼핑, 추천 숙소까지 한눈에 확인하세요."
+                desc: "일정표, 로컬 숨은 명소, 로컬 오뎅바, 별도 맛집, 캠핑·위스키·명품 쇼핑, 추천 숙소까지 한눈에 확인하세요."
             },
             "1": {
                 title: "1일차 · 1월 14일 목요일 (도착 및 사카에 핵심 투어)",
@@ -1204,6 +2062,10 @@
                 title: "현지인들만 아는 진짜 숨은 로컬 명소",
                 desc: "관광객으로 붐비는 곳을 피해 나고야 토박이들이 줄 서서 먹는 노포와 시장, 감성 골목 6곳입니다."
             },
+            oden: {
+                title: "나고야 로컬 오뎅바 — 미소오뎅 8곳",
+                desc: "1949년 창업 시마쇼부터 서서 먹는 오뎅, 와인 페어링, 나고야역 직결까지. 영업시간·휴무를 2026년 12월 1일 기준으로 확인해 정리했습니다. ★시마쇼는 1/16·1/17(토·일) 휴무라 평일 저녁에만."
+            },
             extra: {
                 title: "일정 외 별도 추천 고평점 맛집 및 카페",
                 desc: "일정 중 대기가 길거나 시간이 남을 때 바로 대체하기 좋은 한국인 평점 최상위 원조 가게들입니다."
@@ -1224,13 +2086,13 @@
 
         // 카테고리별 지도 핀 및 배지 색상
         const CATEGORY_COLORS = {
-            "음식": "#be123c",
-            "카페": "#d97706",
-            "주점": "#7e22ce",
-            "관광": "#047857",
-            "명소": "#0f766e",
-            "쇼핑": "#0284c7",
-            "숙소": "#4338ca"
+            "음식": "#b3352c",
+            "카페": "#a5763a",
+            "주점": "#5b4a7d",
+            "관광": "#2f5d4a",
+            "명소": "#356a6b",
+            "쇼핑": "#2f5b8a",
+            "숙소": "#40365c"
         };
 
         // =========================================================================
@@ -1449,6 +2311,7 @@
 
         function getPinShortLabel(day) {
             if (day === "local") return "로";
+            if (day === "oden") return "오";
             if (day === "extra") return "맛";
             if (day === "shopping") return "쇼";
             if (day === "hotel") return "숙";
@@ -1463,7 +2326,7 @@
             markersMap.clear();
 
             places.forEach((place) => {
-                const color = CATEGORY_COLORS[place.category] || "#192640";
+                const color = CATEGORY_COLORS[place.category] || "#16233c";
                 const shortLabel = getPinShortLabel(place.day);
 
                 const marker = L.marker([place.lat, place.lng], {
@@ -1479,7 +2342,7 @@
                 marker.bindPopup(`
                     <div style="min-width: 190px; max-width: 230px;">
                         <div style="font-size:10px; font-weight:700; color:#64748b;">${place.dayLabel} · ${place.category}</div>
-                        <div style="font-size:14px; font-weight:800; color:#192640; margin-top:2px;">${place.name}</div>
+                        <div style="font-size:14px; font-weight:800; color:#16233c; margin-top:2px;">${place.name}</div>
                         <div style="font-size:11px; color:#64748b;">${place.jpName || ""}</div>
                         ${distHtml}
                         <div style="font-size:11px; color:#334155; margin-top:6px; background:#f8fafc; padding:6px; border-radius:8px;">
@@ -1488,7 +2351,7 @@
                         <a href="${googleDirUrl}" target="_blank" rel="noopener noreferrer" style="
                             display:block;
                             margin-top:8px;
-                            background:#192640;
+                            background:#16233c;
                             color:#fcd34d;
                             font-size:11px;
                             font-weight:800;
@@ -1607,7 +2470,7 @@
         // 6. 필터링 및 직사각 가로형 카드 렌더링 (접힘 없음)
         // =========================================================================
         function getAllPlaces() {
-            return [...BASE_PLACES, ...state.customPlaces];
+            return [...BASE_PLACES, ...NEW_PLACES_2027, ...state.customPlaces];
         }
 
         function getFilteredPlaces() {
@@ -1633,33 +2496,21 @@
         function updateFilterUI() {
             document.querySelectorAll(".day-btn").forEach((btn) => {
                 const active = btn.dataset.day === state.selectedDay;
-                btn.className = active
-                    ? "day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-[#192640] text-amber-300 shadow-sm"
-                    : "day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition bg-[#f7f3eb] text-slate-700 hover:bg-amber-100/70";
+                btn.className = active ? "day-btn chip chip-on" : "day-btn chip";
             });
 
             document.querySelectorAll(".cat-btn").forEach((btn) => {
                 const active = btn.dataset.cat === state.selectedCategory;
-                btn.className = active
-                    ? "cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold transition bg-[#b91c1c] text-white shadow-sm"
-                    : "cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200";
+                btn.className = active ? "cat-btn chip chip-on-shu" : "cat-btn chip";
             });
 
             const btnRating = document.getElementById("btn-sort-rating");
             const btnDefault = document.getElementById("btn-sort-default");
             const btnDistance = document.getElementById("btn-sort-distance");
 
-            btnRating.className = state.sortBy === "rating"
-                ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-amber-500 text-slate-950"
-                : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-slate-100 text-slate-600";
-
-            btnDefault.className = state.sortBy === "default"
-                ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-[#192640] text-white"
-                : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-slate-100 text-slate-600";
-
-            btnDistance.className = state.sortBy === "distance"
-                ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-blue-600 text-white"
-                : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-slate-100 text-slate-600";
+            btnRating.className = state.sortBy === "rating" ? "chip chip-on-kin" : "chip";
+            btnDefault.className = state.sortBy === "default" ? "chip chip-on" : "chip";
+            btnDistance.className = state.sortBy === "distance" ? "chip chip-on-blue" : "chip";
 
             const summary = DAY_SUMMARIES[state.selectedDay] || DAY_SUMMARIES.all;
             document.getElementById("day-summary-title").textContent = summary.title;
@@ -1672,7 +2523,7 @@
 
             if (places.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-8 text-center border border-amber-900/10">
+                    <div class="paper-card p-8 text-center border border-amber-900/10">
                         <p class="text-sm font-extrabold text-slate-700">표시할 장소가 없습니다.</p>
                         <p class="text-xs text-slate-500 mt-1">다른 날짜나 전체 분류 버튼을 눌러 확인해 보세요.</p>
                     </div>
@@ -1681,7 +2532,7 @@
             }
 
             container.innerHTML = places.map((place) => {
-                const badgeColor = CATEGORY_COLORS[place.category] || "#192640";
+                const badgeColor = CATEGORY_COLORS[place.category] || "#16233c";
                 const googleDirUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
                 const reviewQuery = encodeURIComponent(`${place.jpName || place.name} ${place.address || ""}`.trim());
                 const googleReviewUrl = `https://www.google.com/maps/search/?api=1&query=${reviewQuery}`;
@@ -1693,71 +2544,79 @@
 
                 const safeAddr = (place.address || "").replace(/'/g, "\\'");
 
+                const srcHtml = (place.sources && place.sources.length)
+                    ? `<div class="flex flex-wrap items-center gap-1 pt-1">
+                           <span class="text-[9px] text-[#9a9384] font-bold">출처</span>
+                           ${place.sources.map((sp) => `<a href="${sp.url}" target="_blank" rel="noopener noreferrer" class="src-chip ${sp.type || ""}">${sp.label}</a>`).join("")}
+                       </div>`
+                    : "";
+
                 return `
-                    <article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-amber-900/15">
+                    <article class="paper-card overflow-hidden">
                         <!-- 상단: 왼쪽 대표 이미지 + 오른쪽 핵심 정보 가로 배열 -->
                         <div class="flex flex-row">
                             <!-- 왼쪽 이미지 영역 -->
-                            <div class="relative w-28 sm:w-40 shrink-0 bg-slate-200">
+                            <div class="relative w-[6.6rem] sm:w-40 shrink-0 bg-[#e9dfcd]">
                                 <img
-                                    src="${place.image || 'https://placehold.co/320x320/192640/fcd34d?text=NAGOYA'}"
+                                    src="${place.image || 'https://placehold.co/320x320/16233c/d8c08a?text=NAGOYA'}"
                                     alt="${place.name}"
                                     loading="lazy"
-                                    onerror="this.onerror=null;this.src='https://placehold.co/320x320/192640/fcd34d?text=%20';"
-                                    class="w-full h-full object-cover min-h-[168px]"
+                                    onerror="this.onerror=null;this.src='https://placehold.co/320x320/16233c/d8c08a?text=%20';"
+                                    class="w-full h-full object-cover min-h-[176px]"
                                 >
-                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-extrabold text-white shadow" style="background-color:${badgeColor};">
+                                <span class="badge-day" style="background-color:${badgeColor};">
                                     ${place.category}
                                 </span>
-                                <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#192640]/90 text-amber-300 shadow">
-                                    평점 ${ratingVal}
+                                <span class="badge-rating">
+                                    ★ ${ratingVal}
                                 </span>
                             </div>
 
                             <!-- 오른쪽 정보 영역 -->
-                            <div class="flex-1 p-3 sm:p-3.5 flex flex-col justify-between min-w-0 space-y-1.5">
+                            <div class="flex-1 p-2.5 sm:p-3.5 flex flex-col justify-between min-w-0">
                                 <div>
-                                    <div class="flex items-start justify-between gap-2 mb-1">
-                                        <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-slate-500 pt-0.5">
-                                            <span>${place.dayLabel} · ${place.time || "자유 방문"}</span>
+                                    <div class="flex items-start justify-between gap-1.5">
+                                        <div class="flex flex-wrap items-center gap-1 text-[9.5px] font-bold text-[#8a8375] pt-0.5 leading-tight">
+                                            <span>${place.dayLabel}</span>
+                                            <span class="text-[#c0b7a4]">|</span>
+                                            <span>${place.time || "자유 방문"}</span>
                                             ${distBadge}
                                         </div>
-                                        <!-- 오른쪽 상단 알약형 구글 리뷰 보기 버튼 -->
                                         <a
                                             href="${googleReviewUrl}"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-300/90 text-amber-900 text-[10px] font-extrabold shadow-xs transition"
+                                            class="shrink-0 whitespace-nowrap src-chip of"
                                         >
-                                            <svg class="w-3 h-3 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                                            <span>구글 리뷰 보기</span>
+                                            구글 리뷰
                                         </a>
                                     </div>
-                                    <h3 class="text-sm sm:text-base font-extrabold text-[#192640] leading-snug">
+                                    <h3 class="serif text-[14.5px] sm:text-base font-bold text-[#16233c] leading-snug mt-1">
                                         ${place.name}
                                     </h3>
-                                    ${place.jpName ? `<div class="text-[11px] text-slate-400 font-medium truncate">${place.jpName}</div>` : ""}
+                                    ${place.jpName ? `<div class="jp text-[10.5px] text-[#8a6a33] truncate mt-0.5">${place.jpName}</div>` : ""}
                                 </div>
 
-                                <div class="space-y-1 text-[11px] leading-snug pt-1.5 border-t border-slate-100">
+                                <div class="mt-1.5 pt-1.5 border-t border-[#b08d4f]/25 space-y-1 text-[11px] leading-snug">
                                     <div class="flex items-start gap-1.5">
-                                        <span class="shrink-0 font-extrabold text-[#b91c1c]">추천</span>
-                                        <span class="text-slate-800 font-semibold">${place.recommend}</span>
+                                        <span class="shrink-0 font-extrabold text-[#b3352c]">추천</span>
+                                        <span class="text-[#26241f] font-semibold">${place.recommend}</span>
                                     </div>
                                     <div class="flex items-start gap-1.5">
-                                        <span class="shrink-0 font-extrabold text-amber-700">금액</span>
-                                        <span class="text-slate-700 font-bold">${place.cost || "현장 확인"}</span>
+                                        <span class="shrink-0 font-extrabold text-[#8a6a33]">금액</span>
+                                        <span class="text-[#4a463d] font-bold">${place.cost || "현장 확인"}</span>
                                     </div>
                                     <div class="flex items-start gap-1.5">
-                                        <span class="shrink-0 font-extrabold text-[#192640]">꿀팁</span>
-                                        <span class="text-slate-600">${place.youtubeTip || "현지 인기 방문 코스"}</span>
+                                        <span class="shrink-0 font-extrabold text-[#16233c]">꿀팁</span>
+                                        <span class="text-[#4a463d]">${place.youtubeTip || "현지 인기 방문 코스"}</span>
                                     </div>
+                                    ${srcHtml}
                                     <div class="flex items-center justify-between gap-1.5 pt-1">
-                                        <span class="text-[10px] text-slate-400 truncate">${place.address}</span>
+                                        <span class="text-[9.5px] text-[#9a9384] truncate">${place.address}</span>
                                         <button
                                             type="button"
                                             onclick="window.copyAddress('${safeAddr}')"
-                                            class="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-[10px] font-bold text-slate-600 transition"
+                                            class="shrink-0 px-2 py-0.5 rounded-[2px] bg-[#f8f1e4] hover:bg-[#e9dfcd] active:scale-95 text-[9.5px] font-bold text-[#6b6255] border border-[#b08d4f]/30 transition"
                                         >
                                             주소 복사
                                         </button>
@@ -1766,23 +2625,23 @@
                             </div>
                         </div>
 
-                        <!-- 하단: 여백 있는 알약형 2열 CTA 버튼 (지도에서 보기 + 구글 지도 길찾기) -->
-                        <div class="grid grid-cols-2 gap-2.5 px-3 py-2.5 border-t border-amber-900/10 bg-[#faf7f2]">
+                        <!-- 하단: 2열 CTA 버튼 (지도에서 보기 + 구글 지도 길찾기) -->
+                        <div class="grid grid-cols-2 gap-2 px-2.5 py-2 border-t border-[#b08d4f]/25 bg-[#f8f1e4]">
                             <button
                                 type="button"
                                 onclick="window.focusPlaceOnMap('${place.id}')"
-                                class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-white hover:bg-amber-50 active:scale-[0.98] border border-[#192640]/20 text-[#192640] text-xs font-extrabold shadow-xs whitespace-nowrap transition"
+                                class="inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-[2px] bg-[#fffdf7] hover:bg-[#f2e7cf] active:scale-[0.98] border border-[#16233c]/25 text-[#16233c] text-[11px] font-extrabold whitespace-nowrap transition"
                             >
-                                <svg class="w-3.5 h-3.5 text-[#192640]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                 <span>지도에서 보기</span>
                             </button>
                             <a
                                 href="${googleDirUrl}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-[#192640] hover:bg-slate-800 active:scale-[0.98] text-amber-300 text-xs font-extrabold shadow-sm whitespace-nowrap transition"
+                                class="inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-[2px] bg-[#16233c] hover:bg-[#23324f] active:scale-[0.98] text-[#e8cf95] text-[11px] font-extrabold whitespace-nowrap transition"
                             >
-                                <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                                 <span>구글 지도 길찾기</span>
                             </a>
                         </div>
@@ -1814,9 +2673,7 @@
 
             document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
                 const isSelected = btn.dataset.tab === tabId;
-                btn.className = isSelected
-                    ? "nav-tab-btn flex flex-col items-center justify-center py-1 transition text-[#b91c1c]"
-                    : "nav-tab-btn flex flex-col items-center justify-center py-1 transition text-slate-400 hover:text-slate-700";
+                btn.classList.toggle("nav-on", isSelected);
             });
 
             if (tabId === "tab-map" && map) {
@@ -1859,7 +2716,7 @@
                     const shortName = item.display_name.split(",")[0];
                     return `
                         <button type="button" data-idx="${idx}" class="search-res-item w-full text-left p-2.5 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 transition">
-                            <div class="text-xs font-extrabold text-[#192640]">${shortName}</div>
+                            <div class="text-xs font-extrabold text-[#16233c]">${shortName}</div>
                             <div class="text-[10px] text-slate-500 mt-0.5 line-clamp-2">${item.display_name}</div>
                         </button>
                     `;
@@ -1906,7 +2763,8 @@
                 "3": "3일차 · 1월 16일",
                 "4": "4일차 · 1월 17일",
                 shopping: "쇼핑 · 친구 추가",
-                local: "로컬 · 친구 추가"
+                local: "로컬 · 친구 추가",
+                oden: "오뎅바 · 친구 추가"
             };
 
             const newPlace = {
@@ -1971,7 +2829,7 @@
                 const locHtml = msg.lat && msg.lng
                     ? `
                         <a href="https://www.google.com/maps/dir/?api=1&destination=${msg.lat},${msg.lng}" target="_blank" rel="noopener noreferrer"
-                           class="mt-1.5 block text-center py-1.5 px-3 rounded-lg bg-[#192640] text-amber-300 text-[11px] font-extrabold">
+                           class="mt-1.5 block text-center py-1.5 px-3 rounded-lg bg-[#16233c] text-amber-300 text-[11px] font-extrabold">
                             친구 위치로 구글 지도 길찾기
                         </a>
                     `
@@ -2048,6 +2906,10 @@
             calculateSplitCurrency();
         };
 
+        window.switchTabTo = function (tabId) {
+            switchTab(tabId);
+        };
+
         window.focusPlaceOnMap = function (placeId) {
             const place = getAllPlaces().find((p) => p.id === placeId);
             if (!place || !map) return;
@@ -2093,6 +2955,208 @@
         }
 
         // =========================================================================
+        // 10-B. 필수 쇼핑 & 먹거리 체크리스트 · 일본어 회화첩
+        // =========================================================================
+        const CHECK_KEY = "nagoya_2027_checklist_v1";
+        const ckState = { filter: "all", checked: new Set() };
+
+        function loadChecklist() {
+            try {
+                const raw = localStorage.getItem(CHECK_KEY);
+                if (raw) JSON.parse(raw).forEach((id) => ckState.checked.add(id));
+            } catch (err) {
+                console.warn("체크 상태를 불러오지 못했습니다.", err);
+            }
+        }
+
+        function saveChecklist() {
+            try {
+                localStorage.setItem(CHECK_KEY, JSON.stringify([...ckState.checked]));
+            } catch (err) {
+                console.warn("체크 상태를 저장하지 못했습니다.", err);
+            }
+        }
+
+        function updateChecklistProgress() {
+            const total = CHECKLIST_ITEMS.length;
+            const done = CHECKLIST_ITEMS.filter((it) => ckState.checked.has(it.id)).length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            const bar = document.getElementById("ck-progress-bar");
+            const txt = document.getElementById("ck-progress-text");
+            if (bar) bar.style.width = pct + "%";
+            if (txt) txt.textContent = `${done} / ${total} (${pct}%)`;
+        }
+
+        function renderChecklist() {
+            const list = document.getElementById("ck-list");
+            if (!list) return;
+            const items = CHECKLIST_ITEMS.filter((it) => ckState.filter === "all" || it.cat === ckState.filter);
+
+            if (items.length === 0) {
+                list.innerHTML = `<div class="paper-card p-6 text-center sm:col-span-2"><p class="text-xs font-bold text-[#6b6255]">이 분류에는 항목이 없습니다.</p></div>`;
+                updateChecklistProgress();
+                return;
+            }
+
+            list.innerHTML = items.map((it) => {
+                const done = ckState.checked.has(it.id);
+                const srcs = it.src.map(([label, url, type]) =>
+                    `<a href="${url}" target="_blank" rel="noopener noreferrer" class="src-chip ${type || ""}">${label}</a>`
+                ).join("");
+
+                return `
+                    <article class="paper-card p-3 ck-card cursor-pointer" data-ckid="${it.id}">
+                        <div class="ck-item">
+                            <span class="ck-box ${done ? "on" : ""}" aria-hidden="true"></span>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-1.5">
+                                    <div class="min-w-0">
+                                        <h3 class="text-[12.5px] font-extrabold text-[#16233c] leading-snug ${done ? "ck-done" : ""}">${it.name}</h3>
+                                        <div class="jp text-[10.5px] text-[#8a6a33] truncate">${it.jp}</div>
+                                    </div>
+                                    <span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 border border-[#b08d4f]/40 text-[#7a5f2c] bg-[#fbf5e9]">${it.cat}</span>
+                                </div>
+                                <div class="text-[10.5px] font-extrabold text-[#b3352c] mt-1">${it.price}</div>
+                                <p class="text-[11px] text-[#4a463d] leading-relaxed mt-0.5">${it.note}</p>
+                                <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                                    <span class="text-[9px] font-bold text-[#9a9384]">출처</span>
+                                    ${srcs}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            updateChecklistProgress();
+        }
+
+        function renderPhrases() {
+            const list = document.getElementById("ph-list");
+            if (!list) return;
+            const groups = PHRASE_GROUPS.filter((g) => phState.filter === "all" || g.group === phState.filter);
+            let count = 0;
+
+            list.innerHTML = groups.map((g) => {
+                const cards = g.items.map(([jp, kr, mean]) => {
+                    count += 1;
+                    return `
+                        <button type="button" class="phrase-card text-left copy-phrase w-full" data-jp="${jp.replace(/"/g, "&quot;")}">
+                            <div class="phrase-jp">${jp}</div>
+                            <div class="phrase-kr mt-0.5">${kr}</div>
+                            <div class="phrase-mean mt-1 pt-1 border-t border-[#b08d4f]/20">${mean}</div>
+                            <div class="text-[9px] text-[#b08d4f] mt-1 font-bold">눌러서 복사</div>
+                        </button>
+                    `;
+                }).join("");
+
+                return `
+                    <section class="pb-1">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="jp text-[10px] tracking-[0.22em] text-[#b08d4f]">${g.jp}</span>
+                            <span class="serif text-[12px] font-bold text-[#16233c]">${g.group}</span>
+                            <span class="flex-1 h-px bg-[#b08d4f]/35"></span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cards}</div>
+                    </section>
+                `;
+            }).join("");
+
+            const counter = document.getElementById("ph-count");
+            if (counter) counter.textContent = `${count}개 문장 · 카드를 누르면 일본어가 복사됩니다.`;
+        }
+
+        function copyText(text, okMsg) {
+            const fallback = () => {
+                const temp = document.createElement("textarea");
+                temp.value = text;
+                temp.style.position = "fixed";
+                temp.style.opacity = "0";
+                document.body.appendChild(temp);
+                temp.select();
+                try {
+                    document.execCommand("copy");
+                    showToast(okMsg);
+                } catch (err) {
+                    showToast("복사에 실패했습니다.");
+                }
+                document.body.removeChild(temp);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showToast(okMsg), fallback);
+            } else {
+                fallback();
+            }
+        }
+
+        const phState = { filter: "all" };
+
+        function bindChecklistEvents() {
+            const list = document.getElementById("ck-list");
+            if (list) {
+                list.addEventListener("click", (e) => {
+                    if (e.target.closest("a")) return;
+                    const card = e.target.closest(".ck-card");
+                    if (!card) return;
+                    const id = card.dataset.ckid;
+                    if (ckState.checked.has(id)) {
+                        ckState.checked.delete(id);
+                    } else {
+                        ckState.checked.add(id);
+                    }
+                    saveChecklist();
+                    renderChecklist();
+                });
+            }
+
+            const filters = document.getElementById("ck-filters");
+            if (filters) {
+                filters.addEventListener("click", (e) => {
+                    const btn = e.target.closest(".ck-btn");
+                    if (!btn) return;
+                    ckState.filter = btn.dataset.ck;
+                    filters.querySelectorAll(".ck-btn").forEach((b) => {
+                        b.className = b.dataset.ck === ckState.filter ? "ck-btn chip chip-on" : "ck-btn chip";
+                    });
+                    renderChecklist();
+                });
+            }
+
+            const reset = document.getElementById("ck-reset");
+            if (reset) {
+                reset.addEventListener("click", () => {
+                    ckState.checked.clear();
+                    saveChecklist();
+                    renderChecklist();
+                    showToast("체크리스트를 초기화했습니다.");
+                });
+            }
+
+            const phFilters = document.getElementById("ph-filters");
+            if (phFilters) {
+                phFilters.addEventListener("click", (e) => {
+                    const btn = e.target.closest(".ph-btn");
+                    if (!btn) return;
+                    phState.filter = btn.dataset.ph;
+                    phFilters.querySelectorAll(".ph-btn").forEach((b) => {
+                        b.className = b.dataset.ph === phState.filter ? "ph-btn chip chip-on" : "ph-btn chip";
+                    });
+                    renderPhrases();
+                });
+            }
+
+            const phList = document.getElementById("ph-list");
+            if (phList) {
+                phList.addEventListener("click", (e) => {
+                    const card = e.target.closest(".copy-phrase");
+                    if (!card) return;
+                    copyText(card.dataset.jp, "일본어 문장을 복사했습니다.");
+                });
+            }
+        }
+
+        // =========================================================================
         // 11. 앱 초기화 및 이벤트 연결
         // =========================================================================
         document.addEventListener("DOMContentLoaded", () => {
@@ -2100,6 +3164,12 @@
             renderAll();
             switchTab("tab-schedule");
             initFirebase();
+
+            // 필수 쇼핑·먹거리 체크리스트 / 일본어 회화첩
+            loadChecklist();
+            renderChecklist();
+            renderPhrases();
+            bindChecklistEvents();
 
             // 하단 5개 탭 클릭
             document.querySelectorAll(".nav-tab-btn").forEach((btn) => {

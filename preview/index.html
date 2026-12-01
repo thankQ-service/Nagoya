@@ -124,7 +124,7 @@
         }
         .avatar-lg .face { position: relative; }
         .avatar-lg .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .stats { display: flex; flex: 1; justify-content: space-around; text-align: center; }
+        .stats { display: flex; flex: 1; max-width: 430px; justify-content: space-around; text-align: center; }
         .stat b { display: block; font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
         .stat span { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 3px; }
         .stat button { display: block; width: 100%; }
@@ -164,13 +164,13 @@
 
         /* ---------------- 스토리 하이라이트 ---------------- */
         .stories {
-            display: flex; gap: 13px; overflow-x: auto; padding: 8px 16px 16px;
+            display: flex; align-items: flex-start; gap: 13px; overflow-x: auto; padding: 8px 16px 14px;
             scrollbar-width: none; border-bottom: 1px solid var(--line2);
         }
         .stories::-webkit-scrollbar { display: none; }
-        .story { flex: 0 0 auto; width: 68px; text-align: center; }
+        .story { flex: 0 0 auto; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
         .story-ring {
-            width: 66px; height: 66px; border-radius: 50%; margin: 0 auto;
+            display: block; flex: 0 0 auto; width: 66px; height: 66px; border-radius: 50%; margin: 0 auto;
             padding: 2.5px;
             background: conic-gradient(from 210deg, #c2453a, #d8a24a, #b08d4f, #16233c, #8f2a23, #c2453a);
             transition: transform .2s ease, filter .2s ease;
@@ -179,7 +179,7 @@
             background: conic-gradient(from 210deg, #d8c8a6, #efe6d3, #d8c8a6, #cbb78d, #d8c8a6);
         }
         .story:active .story-ring { transform: scale(0.94); }
-        .story-ring > .inner { width: 100%; height: 100%; border-radius: 50%; background: var(--bg); padding: 3px; }
+        .story-ring > .inner { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--bg); padding: 3px; }
         .story-thumb {
             width: 100%; height: 100%; border-radius: 50%; overflow: hidden; position: relative;
             display: grid; place-items: center; color: #fff;
@@ -188,7 +188,7 @@
         .story-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .story-thumb .fb { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; }
         .story-label {
-            font-size: 10.5px; font-weight: 700; color: var(--ink2); margin-top: 5px;
+            display: block; font-size: 10.5px; font-weight: 700; color: var(--ink2); margin-top: 3px;
             line-height: 1.25; word-break: keep-all;
         }
         .story.active .story-label { color: var(--shu); font-weight: 800; }
@@ -609,7 +609,7 @@
             color: var(--ai); display: grid; place-items: center; font-size: 14px;
             border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
         }
-        .sheet-panel .media { aspect-ratio: 4 / 5; }
+        .sheet-panel .media { aspect-ratio: 1 / 1; margin-top: 2px; }
         .modal-head { display: flex; align-items: center; gap: 9px; padding: 12px 14px 10px; }
         .modal-body { padding: 0 14px 18px; }
         .modal-name { font-size: 16px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
@@ -1108,7 +1108,8 @@
         custom: "nagoya_2027_custom_places",
         chat: "nagoya_2027_group_chat",
         nick: "nagoya_2027_nick",
-        rate: "nagoya_ig_rate_v1"
+        rate: "nagoya_ig_rate_v1",
+        seen: "nagoya_ig_seen_v1"
     };
 
     const state = {
@@ -1910,7 +1911,11 @@
                     state.chat = msgs;
                     writeJson(K.chat, msgs);
                     renderChat();
-                    if (!document.querySelector("#sheet-chat.open")) $("#chat-badge").classList.remove("hide");
+                    const last = msgs.length ? (msgs[msgs.length - 1].createdAt || 0) : 0;
+                    const seen = Number(localStorage.getItem(K.seen) || 0);
+                    const open = !!document.querySelector("#sheet-chat.open");
+                    if (last > seen && !open) $("#chat-badge").classList.remove("hide");
+                    else if (open) { try { localStorage.setItem(K.seen, String(Date.now())); } catch (e) {} }
                 },
                 () => { /* 채팅은 로컬 유지 */ }
             );
@@ -2077,7 +2082,11 @@
 
     $("#btn-map").addEventListener("click", () => openSheet("map"));
     $("#btn-map2").addEventListener("click", () => openSheet("map"));
-    $("#btn-chat").addEventListener("click", () => { $("#chat-badge").classList.add("hide"); openSheet("chat"); });
+    $("#btn-chat").addEventListener("click", () => {
+        $("#chat-badge").classList.add("hide");
+        try { localStorage.setItem(K.seen, String(Date.now())); } catch (e) { /* noop */ }
+        openSheet("chat");
+    });
     $("#map-fit").addEventListener("click", fitAll);
     $("#map-me").addEventListener("click", locateMe);
     $("#map-saved-only").addEventListener("click", () => {

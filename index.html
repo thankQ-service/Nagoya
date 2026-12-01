@@ -760,7 +760,7 @@
             <div class="avatar-lg">
                 <div class="inner">
                     <div class="face" id="profile-face">
-                        <img id="profile-img" alt="나고야 여행" />
+                        <img id="profile-img" src="img/avatar.jpg" width="104" height="104" alt="나고야 여행 — 형민·윤정·다연·희진" decoding="async" />
                         <span id="profile-initial" class="jp">名</span>
                     </div>
                 </div>
@@ -2128,16 +2128,17 @@
        10. 시작
        ===================================================================== */
     (function boot() {
-        // 프로필 아바타 (첫 장소 사진, 실패 시 名 이니셜)
-        const first = PLACES.find((p) => p.image);
-        if (first) {
+        // 프로필 아바타 (개편 전 메인 상단 사진 = img/avatar.jpg, 실패 시 名 이니셜)
+        (function avatar() {
             const img = $("#profile-img");
-            img.src = first.image;
-            img.onerror = () => { img.style.display = "none"; };
-            img.onload = () => { $("#profile-initial").style.display = "none"; };
-        } else {
-            $("#profile-img").style.display = "none";
-        }
+            const initial = $("#profile-initial");
+            if (!img || !img.getAttribute("src")) { if (img) img.style.display = "none"; return; }
+            const ok = () => { img.style.display = ""; initial.style.display = "none"; };
+            const fail = () => { img.style.display = "none"; initial.style.display = ""; };
+            img.addEventListener("error", fail);
+            img.addEventListener("load", ok);
+            if (img.complete) (img.naturalWidth ? ok : fail)();
+        })();
         const setTopVar = () => document.documentElement.style.setProperty("--topbar-h", $(".topbar").offsetHeight + "px");
         setTopVar();
         window.addEventListener("resize", setTopVar);

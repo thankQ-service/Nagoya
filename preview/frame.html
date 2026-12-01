@@ -2,17 +2,23 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>viewport check</title>
 <style>
     html, body { margin: 0; padding: 0; background: #d9d5cb; }
-    iframe { display: block; border: 0; background: #fff; }
-    #pc { width: 1280px; height: 800px; }
-    #mo { width: 390px; height: 844px; margin-top: 12px; }
+    iframe { display: block; border: 0; background: #fff; width: 1280px; height: 800px; }
 </style>
 </head>
 <body>
-    <iframe id="pc" src="./"></iframe>
-    <iframe id="mo" src="./"></iframe>
+    <iframe id="v" src="./"></iframe>
+    <script>
+        (function () {
+            var q = new URLSearchParams(location.search);
+            var w = parseInt(q.get("w") || "1280", 10);
+            var h = parseInt(q.get("h") || "800", 10);
+            var f = document.getElementById("v");
+            f.style.width = w + "px";
+            f.style.height = h + "px";
+        })();
+    </script>
 </body>
 </html>

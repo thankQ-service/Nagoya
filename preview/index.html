@@ -541,6 +541,19 @@
         .saved-count { font-size: 26px; font-weight: 900; color: #f0d9a8; margin-top: 8px; letter-spacing: -0.03em; }
         .saved-count small { font-size: 11px; color: #cfc8ba; font-weight: 700; margin-left: 4px; }
         .saved-tools { display: flex; gap: 6px; margin: 12px 16px 0; }
+        .saved-key {
+            display: flex; align-items: center; gap: 6px; margin: 10px 16px 0; padding: 8px 10px;
+            background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+            font-size: 10.5px; font-weight: 700; color: var(--muted);
+        }
+        .saved-key b { font-size: 12px; letter-spacing: 0.16em; color: var(--ai); font-weight: 900; margin-left: 3px; }
+        .saved-key button { font-size: 10px; font-weight: 800; color: var(--ai); background: #f1ede2; border: 1px solid var(--line); border-radius: 7px; padding: 4px 7px; }
+        .saved-key input {
+            margin-left: auto; width: 96px; font-family: inherit; font-size: 10.5px; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);
+            background: #fbf8f1; border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px;
+        }
+        .saved-key-note { margin: 6px 18px 0; font-size: 9.5px; color: var(--muted); font-weight: 600; }
         .empty {
             margin: 14px 16px; padding: 34px 20px; text-align: center;
             border: 1px dashed #d8cfbb; border-radius: 16px; background: rgba(255, 253, 248, 0.7);
@@ -689,12 +702,26 @@
             .filter-note { margin: 14px 22px 0; }
             .ph-story { margin: 14px 22px 0; min-height: 380px; }
             .ph-jp { font-size: 30px; }
-            .section-head, .chiprow, .progress-card, .calc-card, .saved-head, .saved-tools { margin-left: 22px; margin-right: 22px; }
+            .section-head, .chiprow, .progress-card, .calc-card, .saved-head, .saved-tools, .saved-key { margin-left: 22px; margin-right: 22px; }
+            .saved-key-note { margin-left: 24px; margin-right: 24px; }
             .section-head { padding-left: 0; padding-right: 0; }
             .chiprow { padding-left: 22px; padding-right: 22px; }
             .shop-grid { padding: 12px 22px 4px; }
             .ph-list { padding: 14px 22px 0; }
-            .empty { margin: 16px 22px; }
+            .saved-key {
+            display: flex; align-items: center; gap: 6px; margin: 10px 16px 0; padding: 8px 10px;
+            background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+            font-size: 10.5px; font-weight: 700; color: var(--muted);
+        }
+        .saved-key b { font-size: 12px; letter-spacing: 0.16em; color: var(--ai); font-weight: 900; margin-left: 3px; }
+        .saved-key button { font-size: 10px; font-weight: 800; color: var(--ai); background: #f1ede2; border: 1px solid var(--line); border-radius: 7px; padding: 4px 7px; }
+        .saved-key input {
+            margin-left: auto; width: 96px; font-family: inherit; font-size: 10.5px; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);
+            background: #fbf8f1; border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px;
+        }
+        .saved-key-note { margin: 6px 18px 0; font-size: 9.5px; color: var(--muted); font-weight: 600; }
+        .empty { margin: 16px 22px; }
         }
         @media (prefers-reduced-motion: reduce) {
             * { animation: none !important; transition: none !important; }
@@ -887,6 +914,13 @@
                 <button class="btn-soft" type="button" id="saved-map">🗺️ 찜한 곳 지도</button>
                 <button class="btn-soft" type="button" data-go="feed">📸 피드로 돌아가기</button>
             </div>
+            <div class="saved-key">
+                <span>찜 코드 <b id="saved-key">······</b></span>
+                <button type="button" id="saved-key-copy">복사</button>
+                <input type="text" id="saved-key-input" maxlength="6" placeholder="다른 기기 코드" aria-label="찜 코드 입력" />
+                <button type="button" id="saved-key-apply">연결</button>
+            </div>
+            <div class="saved-key-note">폰과 PC에서 같은 코드를 쓰면 찜 목록이 함께 보입니다. (친구와는 공유되지 않아요)</div>
             <div class="grid3" id="saved-grid" style="padding:8px 10px"></div>
             <div id="saved-empty"></div>
         </section>
@@ -921,7 +955,7 @@
 </nav>
 
 <!-- ================= 포스트 상세 시트 ================= -->
-<div class="sheet" id="sheet-post" role="dialog" aria-modal="true" aria-label="장소 상세">
+<div class="sheet" id="sheet-post" role="dialog" aria-modal="true" aria-label="장소 상세" aria-hidden="true">
     <div class="sheet-panel" id="post-panel">
         <button class="sheet-close" type="button" data-close="post" aria-label="닫기">✕</button>
         <div id="post-content"></div>
@@ -929,7 +963,7 @@
 </div>
 
 <!-- ================= 지도 시트 ================= -->
-<div class="sheet" id="sheet-map" role="dialog" aria-modal="true" aria-label="지도">
+<div class="sheet" id="sheet-map" role="dialog" aria-modal="true" aria-label="지도" aria-hidden="true">
     <div class="sheet-panel map-panel">
         <button class="sheet-close" type="button" data-close="map" aria-label="닫기">✕</button>
         <div class="chat-head" style="padding-top:14px"><b>🗺️ 나고야 지도</b><span style="margin-left:auto;font-size:10px;font-weight:700;color:var(--muted)" id="map-count"></span></div>
@@ -969,7 +1003,7 @@
 </div>
 
 <!-- ================= 채팅 시트 ================= -->
-<div class="sheet" id="sheet-chat" role="dialog" aria-modal="true" aria-label="친구 채팅">
+<div class="sheet" id="sheet-chat" role="dialog" aria-modal="true" aria-label="친구 채팅" aria-hidden="true">
     <div class="sheet-panel chat-panel">
         <button class="sheet-close" type="button" data-close="chat" aria-label="닫기">✕</button>
         <div class="chat-head" style="padding-top:14px">
@@ -987,6 +1021,14 @@
 <div class="toast-box" id="toast-box"><div class="toast" id="toast"></div></div>
 
 <script>
+    /* 진단용: 페이지 오류를 조용히 기록 (사용자 화면에는 영향 없음) */
+    window.__errs = [];
+    window.addEventListener("error", (e) => {
+        try { window.__errs.push("error: " + (e.message || "") + " " + (e.filename || "")); } catch (_) {}
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+        try { window.__errs.push("rejection: " + String((e.reason && (e.reason.code || e.reason.message)) || e.reason)); } catch (_) {}
+    });
     /* 이미지 로드 실패 시 그라데이션 카드로 자연스럽게 대체 */
     window.__imgFail = function (el) {
         try {
@@ -1059,6 +1101,7 @@
     };
 
     const K = {
+        key: "nagoya_ig_key_v1",
         likes: "nagoya_ig_likes_v1",
         saved: "nagoya_ig_saved_v1",
         checks: "nagoya_2027_checklist_v1",
@@ -1100,6 +1143,17 @@
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* noop */ }
     }
 
+    function loadKey() {
+        let k = null;
+        try { k = localStorage.getItem(K.key); } catch (e) { /* noop */ }
+        if (!k || !/^[A-Z0-9]{6}$/.test(k)) {
+            k = Array.from({ length: 6 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
+            try { localStorage.setItem(K.key, k); } catch (e) { /* noop */ }
+        }
+        return k;
+    }
+    state.key = loadKey();
+
     state.likes = readSet(K.likes);
     state.saved = readSet(K.saved);
     state.checks = readSet(K.checks);
@@ -1133,15 +1187,16 @@
     function tagsOf(p) {
         const text = `${p.name} ${p.recommend || ""} ${p.youtubeTip || ""}`;
         const pool = [
-            ["테바사키", "#테바사키"], ["닭날개", "#테바사키"], ["히쓰마부시", "#히쓰마부시"], ["장어", "#히츠마부시"],
-            ["미소오뎅", "#미소오뎅"], ["오뎅", "#오뎅"], ["쿠시카츠", "#쿠시카츠"], ["돈키호테", "#돈키호테"],
+            ["테바사키", "#테바사키"], ["닭날개", "#테바사키"], ["히쓰마부시", "#히쓰마부시"],
+            ["미소오뎅", "#미소오뎅"], ["오뎅", "#미소오뎅"], ["쿠시카츠", "#쿠시카츠"], ["돈키호테", "#돈키호테"],
             ["면세", "#면세"], ["위스키", "#위스키"], ["캠핑", "#캠핑"], ["라멘", "#라멘"], ["팥", "#팥토스트"],
-            ["야경", "#야경"], ["카페", "#카페"], ["숙소", "#숙소"], ["쇼핑", "#쇼핑"], ["신궁", "#아쓰타신궁"],
-            ["정원", "#도쿠가와엔"], ["성", "#나고야성"], ["우이로", "#우이로"], ["기념품", "#기념품"]
+            ["야경", "#야경"], ["카페", "#카페"], ["나고야성", "#나고야성"], ["도쿠가와엔", "#도쿠가와엔"],
+            ["아쓰타 신궁", "#아쓰타신궁"], ["우이로", "#우이로"], ["기념품", "#기념품"]
         ];
         const tags = [];
         pool.forEach(([needle, tag]) => { if (text.includes(needle) && !tags.includes(tag)) tags.push(tag); });
-        const byCat = { "음식": "#나고야맛집", "주점": "#오뎅바", "쇼핑": "#나고야쇼핑", "관광": "#나고야관광", "명소": "#인생샷", "카페": "#카페투어", "숙소": "#나고야숙소" };
+        const byCat = { "음식": "#나고야맛집", "쇼핑": "#나고야쇼핑", "관광": "#나고야관광", "명소": "#인생샷", "카페": "#카페투어", "숙소": "#나고야숙소", "주점": "#이자카야" };
+        if (p.day === "oden" && !tags.includes("#오뎅바")) tags.push("#오뎅바");
         if (byCat[p.category] && !tags.includes(byCat[p.category])) tags.push(byCat[p.category]);
         return tags.slice(0, 5);
     }
@@ -1624,6 +1679,7 @@
         const sheet = document.getElementById("sheet-" + name);
         if (!sheet) return;
         sheet.classList.add("open");
+        sheet.setAttribute("aria-hidden", "false");
         document.body.classList.add("locked");
         if (name === "map") setTimeout(() => ensureMap(), 60);
         if (name === "chat") setTimeout(() => { renderChat(); const b = $("#chat-body"); b.scrollTop = b.scrollHeight; }, 20);
@@ -1632,10 +1688,11 @@
         const sheet = document.getElementById("sheet-" + name);
         if (!sheet) return;
         sheet.classList.remove("open");
+        sheet.setAttribute("aria-hidden", "true");
         if (!document.querySelector(".sheet.open")) document.body.classList.remove("locked");
     }
     function closeAllSheets() {
-        $$(".sheet.open").forEach((s) => s.classList.remove("open"));
+        $$(".sheet.open").forEach((s) => { s.classList.remove("open"); s.setAttribute("aria-hidden", "true"); });
         document.body.classList.remove("locked");
     }
 
@@ -1862,7 +1919,7 @@
                 (snap) => {
                     snap.forEach((d) => {
                         const v = d.data() || {};
-                        if (!v.pid) return;
+                        if (!v.pid || v.key !== state.key) return;
                         if (v.on === false) state.saved.delete(v.pid); else state.saved.add(v.pid);
                     });
                     writeSet(K.saved, state.saved);
@@ -1880,8 +1937,8 @@
     async function pushBookmark(pid, on) {
         if (!state.db) return;
         try {
-            await setDoc(doc(state.db, "artifacts", appId, "public", "data", "nagoya_bookmarks", String(pid)), {
-                pid: String(pid), on: !!on, ts: Date.now(), by: ($("#chat-nick").value || "").trim()
+            await setDoc(doc(state.db, "artifacts", appId, "public", "data", "nagoya_bookmarks", state.key + "_" + pid), {
+                key: state.key, pid: String(pid), on: !!on, ts: Date.now(), by: ($("#chat-nick").value || "").trim()
             }, { merge: true });
         } catch (e) { /* 로컬 저장으로 충분 */ }
     }
@@ -2028,6 +2085,15 @@
         $("#map-saved-only").textContent = state.mapOnlySaved ? "🗺️ 전체 보기" : "🔖 찜한 곳만";
         drawMarkers(); fitAll();
         if (state.mapOnlySaved && !state.saved.size) toast("찜한 곳이 아직 없어요");
+    });
+    $("#saved-key").textContent = state.key;
+    $("#saved-key-copy").addEventListener("click", () => copyText(state.key, "찜 코드를 복사했어요"));
+    $("#saved-key-apply").addEventListener("click", () => {
+        const v = ($("#saved-key-input").value || "").trim().toUpperCase();
+        if (!/^[A-Z0-9]{6}$/.test(v)) { toast("6자리 코드를 입력해 주세요"); return; }
+        try { localStorage.setItem(K.key, v); } catch (e) { /* noop */ }
+        toast("찜 코드를 연결했어요");
+        setTimeout(() => location.reload(), 600);
     });
     $("#saved-map").addEventListener("click", () => {
         state.mapOnlySaved = true;

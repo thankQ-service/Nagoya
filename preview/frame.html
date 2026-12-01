@@ -18,6 +18,7 @@
             var f = document.getElementById("v");
             f.style.width = w + "px";
             f.style.height = h + "px";
+            if (q.get("t")) f.src = "./#" + q.get("t");
             // 실제 휴대폰처럼 오버레이 스크롤바로 만들어 뷰포트 폭을 정확히 맞춘다
             f.addEventListener("load", function () {
                 try {

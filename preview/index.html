@@ -694,7 +694,7 @@
             .stories { padding: 10px 22px 18px; gap: 16px; }
             .story { width: 76px; }
             .story-ring { width: 74px; height: 74px; }
-            .feed { padding: 16px 22px 0; gap: 18px; }
+            .feed { padding: 16px 22px 0; gap: 18px; max-width: 600px; margin: 0 auto; }
             .grid3 { gap: 4px; padding: 4px 22px; }
             .viewbar { padding: 6px 22px; }
             .viewbar .vbtn { flex: 0 0 auto; padding: 8px 16px; }
@@ -1534,6 +1534,7 @@
 
     function setTab(tab, opts) {
         state.tab = tab;
+        if (TABS[tab]) { try { history.replaceState(null, "", "#" + tab); } catch (e) { /* noop */ } }
         Object.entries(TABS).forEach(([k, sel]) => { $(sel).hidden = k !== tab; });
         $$("#tabbar .tbtn").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
         $("#viewbar").style.display = (tab === "feed" || tab === "grid") ? "" : "none";
@@ -2145,7 +2146,8 @@
         renderAll();
         renderPhFilters();
         renderPhDeck();
-        setTab("feed", { keepScroll: true });
+        const hash = (location.hash || "").replace("#", "");
+        setTab(TABS[hash] ? hash : "feed", { keepScroll: true });
         initFirebase();
     })();
 </script>

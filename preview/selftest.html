@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>selftest</title>
+<style>
+    body { font: 13px/1.6 monospace; margin: 0; padding: 14px; background: #fff; }
+    pre { white-space: pre-wrap; margin: 0; }
+    iframe { width: 420px; height: 900px; position: absolute; left: -5000px; top: 0; border: 0; }
+</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<iframe id="f" src="./" aria-hidden="true"></iframe>
+<script>
+(function () {
+    var out = [];
+    var f = document.getElementById('f');
+    var log = function (k, v) { out.push(k + ': ' + v); document.getElementById('out').textContent = out.join('\n'); };
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    function get() { return f.contentDocument; }
+    function win() { return f.contentWindow; }
+    function click(el) { if (!el) throw new Error('element missing'); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }
+    function txt(sel) { var el = get().querySelector(sel); return el ? el.textContent.trim().replace(/\s+/g, ' ') : '(none)'; }
+    function n(sel) { return get().querySelectorAll(sel).length; }
+
+    async function step(name, fn) {
+        try { log(name, await fn()); } catch (e) { log(name, 'ERROR ' + e.message); }
+    }
+
+    f.addEventListener('load', async function () {
+        if (window.__started) return;
+        window.__started = true;
+        await wait(1800);
+        try {
+            await step('boot', async function () {
+                return 'posts=' + n('#feed .post') + ' stories=' + n('.story') + ' cells=' + n('#grid .cell') +
+                    ' shop=' + n('#ck-list .shop-card') + ' phrases=' + n('#ph-list .ph-item') + ' errs=' + (win().__errs || []).length;
+            });
+            await step('like', async function () {
+                click(get().querySelector('#feed .post [data-act="like"]'));
+                await wait(200);
+                return txt('#feed .post .plikes') + ' | class=' + get().querySelector('#feed .post [data-act="like"]').className;
+            });
+            await step('save', async function () {
+                click(get().querySelector('#feed .post [data-act="save"]'));
+                await wait(1500);
+                return 'savedCount=' + txt('#saved-count') + ' stat=' + txt('#stat-saved') + ' toast=' + txt('#toast');
+            });
+            await step('shopping', async function () {
+                click(get().querySelector('[data-tab="shopping"]'));
+                await wait(300);
+                click(get().querySelector('#ck-list .shop-card'));
+                await wait(250);
+                return 'cards=' + n('#ck-list .shop-card') + ' spots=' + n('#shop-spots .cell') + ' progress=' + txt('#ck-progress-text') + ' filters=' + n('#ck-filters .chip');
+            });
+            await step('phrases', async function () {
+                click(get().querySelector('[data-tab="phrases"]'));
+                await wait(300);
+                var a = txt('#ph-count') + ' | ' + txt('#ph-jp');
+                click(get().querySelector('[data-ph="next"]'));
+                await wait(200);
+                var b = txt('#ph-count') + ' | ' + txt('#ph-jp');
+                click(get().querySelector('[data-ph-group="숙소"]'));
+                await wait(250);
+                return a + ' >> ' + b + ' || group=' + txt('#ph-count');
+            });
+            await step('savedTab', async function () {
+                click(get().querySelector('[data-tab="saved"]'));
+                await wait(300);
+                return 'cells=' + n('#saved-grid .cell') + ' key=' + txt('#saved-key') + ' empty=' + (get().querySelector('#saved-empty .empty') ? 'yes' : 'no');
+            });
+            await step('map', async function () {
+                click(get().querySelector('#btn-map'));
+                await wait(2200);
+                var tiles = Array.prototype.slice.call(get().querySelectorAll('.leaflet-tile'));
+                return 'markers=' + n('.leaflet-marker-icon') + ' tiles=' + tiles.length +
+                    ' tilesOk=' + tiles.filter(function (t) { return t.complete && t.naturalWidth > 0; }).length +
+                    ' mapOpen=' + (get().querySelector('#sheet-map.open') ? 'yes' : 'no');
+            });
+            await step('chat', async function () {
+                click(get().querySelector('[data-close="map"]'));
+                await wait(300);
+                click(get().querySelector('#btn-chat'));
+                await wait(500);
+                var r = 'msgs=' + n('#chat-body .msg') + ' input=' + n('#chat-input');
+                click(get().querySelector('[data-close="chat"]'));
+                await wait(200);
+                return r;
+            });
+            await step('errors', async function () {
+                var e = win().__errs || [];
+                return e.length ? JSON.stringify(e.slice(0, 6)) : 'none';
+            });
+            log('phase', 'reload');
+            f.contentWindow.location.reload();
+            await wait(2500);
+            await step('persist', async function () {
+                return 'savedCount=' + txt('#saved-count') + ' stat=' + txt('#stat-saved') +
+                    ' ck=' + txt('#ck-progress-text') + ' likeText=' + txt('#feed .post .plikes') +
+                    ' errs=' + (win().__errs || []).length;
+            });
+            log('DONE', 'ok');
+        } catch (e) {
+            log('FATAL', e.message);
+        }
+    });
+})();
+</script>
+</body>
+</html>

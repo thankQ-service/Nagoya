@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>형민·윤정·다연·희진 名古屋旅帖 · 나고야 인스타 피드</title>
+    <meta name="description" content="2027.01.14—01.17 나고야 3박 4일. 오뎅바 8곳, 로컬·맛집 13곳, 쇼핑 11곳을 인스타그램 피드처럼 넘겨보고 찜해 두는 여행 가이드." />
+    <meta name="theme-color" content="#f6f4ef" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" as="style" crossorigin
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <style>
+        /* =====================================================================
+           名古屋旅帖 · Instagram feed edition
+           화이트 캔버스 + 와시 톤 + 쪽빛/주홍/금 포인트
+           ===================================================================== */
+        :root {
+            --bg: #f6f4ef;
+            --card: #fffdfa;
+            --ink: #1b1a17;
+            --ink2: #4b463d;
+            --muted: #8b8478;
+            --line: #e8e3d8;
+            --line2: #f1ede4;
+            --ai: #16233c;
+            --ai-2: #23324f;
+            --shu: #b3352c;
+            --kin: #b08d4f;
+            --blue: #2f5b8a;
+            --rail: 720px;
+            --safe: env(safe-area-inset-bottom, 0px);
+        }
+
+        * { -webkit-tap-highlight-color: transparent; }
+        html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+            background:
+                radial-gradient(circle at 12% 0%, rgba(216, 192, 138, 0.16), transparent 46%),
+                radial-gradient(circle at 92% 12%, rgba(22, 35, 60, 0.06), transparent 40%),
+                var(--bg);
+            color: var(--ink);
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            letter-spacing: -0.01em;
+        }
+        body.locked { overflow: hidden; }
+        h1, h2, h3, h4, p { margin: 0; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+        img { display: block; max-width: 100%; }
+        .serif { font-family: "Noto Serif KR", "Noto Serif JP", "Nanum Myeongjo", serif; }
+        .jp { font-family: "Noto Serif JP", "Noto Sans JP", "Hiragino Mincho ProN", serif; }
+        .jps { font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif; }
+        .hide { display: none !important; }
+        .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+        .wrap { max-width: var(--rail); margin: 0 auto; padding-bottom: calc(86px + var(--safe)); }
+
+        /* ---------------- 상단 바 ---------------- */
+        .topbar {
+            position: sticky; top: 0; z-index: 60;
+            background: rgba(250, 248, 243, 0.86);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+        }
+        .topbar-in {
+            max-width: var(--rail); margin: 0 auto;
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 14px;
+        }
+        .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .brand-seal {
+            width: 26px; height: 26px; border-radius: 7px; flex: 0 0 auto;
+            background: linear-gradient(150deg, #c2453a, #8f2a23);
+            color: #fbeade; display: grid; place-items: center;
+            font-family: "Noto Serif JP", serif; font-size: 13px; font-weight: 700;
+            box-shadow: 0 2px 6px rgba(143, 42, 35, 0.3);
+        }
+        .brand-txt { display: flex; flex-direction: column; line-height: 1.05; }
+        .brand-jp { font-family: "Noto Serif JP", serif; font-size: 15px; font-weight: 700; letter-spacing: 0.14em; color: var(--ai); }
+        .brand-kr { font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em; color: var(--muted); margin-top: 2px; }
+        .topbar-spacer { flex: 1; }
+        .icon-btn {
+            width: 38px; height: 38px; border-radius: 50%;
+            display: grid; place-items: center; color: var(--ai);
+            transition: background .18s ease, transform .18s ease;
+            position: relative;
+        }
+        .icon-btn:hover { background: rgba(22, 35, 60, 0.07); }
+        .icon-btn:active { transform: scale(0.93); }
+        .icon-btn svg { width: 23px; height: 23px; }
+        .icon-btn .dot-badge {
+            position: absolute; top: 7px; right: 7px; width: 7px; height: 7px;
+            border-radius: 50%; background: var(--shu); border: 1.5px solid #fbf9f4;
+        }
+
+        /* ---------------- 프로필 헤더 ---------------- */
+        .profile { padding: 16px 16px 4px; }
+        .profile-row { display: flex; align-items: center; gap: 18px; }
+        .avatar-lg {
+            width: 84px; height: 84px; border-radius: 50%; flex: 0 0 auto;
+            padding: 2.5px;
+            background: conic-gradient(from 200deg, #b3352c, #d8a24a, #b08d4f, #16233c, #b3352c);
+            box-shadow: 0 6px 18px rgba(22, 35, 60, 0.16);
+        }
+        .avatar-lg > .inner {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: var(--card); padding: 3px;
+        }
+        .avatar-lg .face {
+            width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+            display: grid; place-items: center;
+            background: linear-gradient(150deg, #22304c, #101a2e);
+            color: #f0d9a8; font-family: "Noto Serif JP", serif;
+            font-size: 23px; letter-spacing: 0.08em; font-weight: 700;
+        }
+        .avatar-lg .face { position: relative; }
+        .avatar-lg .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .stats { display: flex; flex: 1; justify-content: space-around; text-align: center; }
+        .stat b { display: block; font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+        .stat span { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+        .stat button { display: block; width: 100%; }
+        .stat:active b { color: var(--shu); }
+
+        .profile-bio { margin-top: 13px; padding: 0 2px; }
+        .profile-name { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
+        .profile-handle { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+        .profile-desc { font-size: 12.5px; line-height: 1.62; color: var(--ink2); margin-top: 7px; }
+        .profile-desc b { color: var(--ai); font-weight: 800; }
+        .profile-desc .jp-inline { font-family: "Noto Serif JP", serif; color: var(--kin); font-weight: 700; }
+        .tags-line { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+        .mini-tag {
+            font-size: 10.5px; font-weight: 700; color: var(--ai);
+            background: #f0ede4; border: 1px solid var(--line);
+            padding: 3px 8px; border-radius: 999px;
+        }
+        .profile-actions { display: flex; gap: 7px; margin-top: 12px; }
+        .btn-soft {
+            flex: 1; text-align: center; font-size: 12px; font-weight: 800;
+            padding: 8px 10px; border-radius: 9px;
+            background: #f0ece2; border: 1px solid var(--line); color: var(--ai);
+            transition: background .16s ease, transform .16s ease;
+        }
+        .btn-soft:hover { background: #e9e4d8; }
+        .btn-soft:active { transform: scale(0.98); }
+        .btn-soft.shu { background: var(--shu); border-color: var(--shu); color: #fff7ef; }
+        .btn-soft.shu:hover { background: #9d2d25; }
+        .sync-line {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 10.5px; font-weight: 700; color: var(--muted);
+            margin-top: 11px; padding-bottom: 2px;
+        }
+        .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--kin); box-shadow: 0 0 0 3px rgba(176, 141, 79, 0.14); }
+        .sync-dot.on { background: #2f8f5b; box-shadow: 0 0 0 3px rgba(47, 143, 91, 0.15); }
+        .sync-dot.off { background: #b58a2c; box-shadow: 0 0 0 3px rgba(181, 138, 44, 0.15); }
+
+        /* ---------------- 스토리 하이라이트 ---------------- */
+        .stories {
+            display: flex; gap: 13px; overflow-x: auto; padding: 8px 16px 16px;
+            scrollbar-width: none; border-bottom: 1px solid var(--line2);
+        }
+        .stories::-webkit-scrollbar { display: none; }
+        .story { flex: 0 0 auto; width: 68px; text-align: center; }
+        .story-ring {
+            width: 66px; height: 66px; border-radius: 50%; margin: 0 auto;
+            padding: 2.5px;
+            background: conic-gradient(from 210deg, #c2453a, #d8a24a, #b08d4f, #16233c, #8f2a23, #c2453a);
+            transition: transform .2s ease, filter .2s ease;
+        }
+        .story.mode .story-ring {
+            background: conic-gradient(from 210deg, #d8c8a6, #efe6d3, #d8c8a6, #cbb78d, #d8c8a6);
+        }
+        .story:active .story-ring { transform: scale(0.94); }
+        .story-ring > .inner { width: 100%; height: 100%; border-radius: 50%; background: var(--bg); padding: 3px; }
+        .story-thumb {
+            width: 100%; height: 100%; border-radius: 50%; overflow: hidden; position: relative;
+            display: grid; place-items: center; color: #fff;
+            font-size: 22px;
+        }
+        .story-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .story-thumb .fb { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; }
+        .story-label {
+            font-size: 10.5px; font-weight: 700; color: var(--ink2); margin-top: 5px;
+            line-height: 1.25; word-break: keep-all;
+        }
+        .story.active .story-label { color: var(--shu); font-weight: 800; }
+        .story.active .story-ring { box-shadow: 0 0 0 3px rgba(179, 53, 44, 0.16); }
+        .story-count {
+            display: inline-block; font-size: 9px; font-weight: 800; color: var(--muted);
+            margin-top: 1px;
+        }
+
+        /* ---------------- 피드/그리드 툴바 ---------------- */
+        .viewbar {
+            position: sticky; top: var(--topbar-h, 52px); z-index: 40;
+            display: flex; align-items: center; gap: 4px;
+            padding: 6px 10px; background: rgba(250, 248, 243, 0.92);
+            backdrop-filter: blur(12px); border-bottom: 1px solid var(--line2);
+        }
+        .viewbar .vbtn {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 8px 0; border-radius: 8px; font-size: 11.5px; font-weight: 800; color: var(--muted);
+            border-bottom: 2px solid transparent;
+        }
+        .viewbar .vbtn svg { width: 18px; height: 18px; }
+        .viewbar .vbtn.on { color: var(--ai); border-bottom-color: var(--ai); }
+        .viewbar .count { font-size: 10.5px; font-weight: 800; color: var(--muted); padding-left: 8px; white-space: nowrap; }
+
+        .filter-note {
+            display: flex; align-items: center; gap: 7px;
+            margin: 12px 14px 0; padding: 9px 12px;
+            background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+            font-size: 11.5px; font-weight: 700; color: var(--ink2);
+        }
+        .filter-note b { color: var(--shu); }
+        .filter-note .x { margin-left: auto; font-size: 15px; color: var(--muted); padding: 0 4px; }
+
+        /* ---------------- 포스트 ---------------- */
+        .feed { padding: 12px 10px 0; display: flex; flex-direction: column; gap: 14px; }
+        .post {
+            background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+            overflow: hidden; box-shadow: 0 2px 10px rgba(56, 45, 26, 0.045);
+        }
+        .post-head { display: flex; align-items: center; gap: 9px; padding: 9px 11px 8px; }
+        .pav {
+            width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto;
+            display: grid; place-items: center; font-size: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+        }
+        .pwho { min-width: 0; flex: 1; }
+        .pname { font-size: 13px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 4px; line-height: 1.25; }
+        .pname .vbadge {
+            width: 13px; height: 13px; border-radius: 50%; background: var(--blue); color: #fff;
+            display: inline-grid; place-items: center; font-size: 8px; flex: 0 0 auto;
+        }
+        .psub { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--muted); min-width: 0; }
+        .psub .region { color: var(--blue); font-weight: 700; }
+        .psub .region:hover { text-decoration: underline; }
+        .psub .sep { opacity: 0.5; }
+        .psub .cat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .src-badge {
+            flex: 0 0 auto; font-size: 9px; font-weight: 800; color: #7a5f2c;
+            background: #f7efdd; border: 1px solid #e6d7b6; border-radius: 999px; padding: 2px 6px;
+        }
+        .pav svg { width: 16px; height: 16px; }
+
+        .media { position: relative; aspect-ratio: 4 / 5; background: #e7e1d4; overflow: hidden; }
+        .media.sq { aspect-ratio: 1 / 1; }
+        .media .fb {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 7px; color: #fff; text-align: center;
+            padding: 16px;
+        }
+        .media .fb::after {
+            content: ""; position: absolute; inset: 0; opacity: 0.16; pointer-events: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='96' viewBox='0 0 56 96'><g fill='none' stroke='%23ffffff' stroke-width='1'><path d='M28 0 L56 16 L28 32 L0 16 Z'/><path d='M28 30 L56 46 L28 62 L0 46 Z'/><path d='M28 60 L56 76 L28 92 L0 76 Z'/><path d='M0 16 L28 46 L28 92'/><path d='M56 16 L28 46'/></g></svg>");
+            background-size: 56px 96px;
+        }
+        .media .fb .em { font-size: 46px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25)); }
+        .media .fb .jpn { font-family: "Noto Serif JP", serif; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; opacity: 0.95; }
+        .media .fb .nm { font-size: 11.5px; font-weight: 700; opacity: 0.8; }
+        .media img {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            transition: transform .5s ease, opacity .35s ease;
+        }
+        .post:hover .media img { transform: scale(1.025); }
+        .media .shade {
+            position: absolute; inset: auto 0 0 0; height: 42%;
+            background: linear-gradient(transparent, rgba(14, 12, 9, 0.58));
+            pointer-events: none;
+        }
+        .media-chips {
+            position: absolute; left: 9px; right: 9px; bottom: 9px;
+            display: flex; flex-wrap: wrap; gap: 5px;
+        }
+        .mchip {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 10px; font-weight: 800; color: #fff8ef;
+            background: rgba(22, 18, 13, 0.5); backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 4px 8px; border-radius: 999px; line-height: 1.2;
+            max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .mchip.closed { background: rgba(150, 32, 24, 0.66); border-color: rgba(255, 214, 200, 0.3); }
+        .mchip .i { font-size: 10.5px; }
+        .media .rank {
+            position: absolute; top: 9px; left: 9px;
+            font-size: 9.5px; font-weight: 800; color: var(--ai);
+            background: rgba(255, 252, 244, 0.9); backdrop-filter: blur(4px);
+            padding: 3px 8px; border-radius: 999px;
+        }
+        .media .bm-flag {
+            position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
+            border-radius: 50%; display: grid; place-items: center;
+            background: rgba(255, 252, 244, 0.9); color: var(--ai); backdrop-filter: blur(4px);
+        }
+        .media .bm-flag svg { width: 15px; height: 15px; }
+
+        .pacts { display: flex; align-items: center; gap: 2px; padding: 7px 6px 0; }
+        .pact {
+            width: 40px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+            color: var(--ink); transition: transform .15s ease, color .15s ease, background .15s ease;
+        }
+        .pact svg { width: 23px; height: 23px; }
+        .pact:hover { background: #f4f0e6; }
+        .pact:active { transform: scale(0.88); }
+        .pact.liked { color: var(--shu); }
+        .pact.liked svg { fill: var(--shu); stroke: var(--shu); animation: pop .32s ease; }
+        .pact.saved { color: var(--ai); }
+        .pact.saved svg { fill: var(--ai); stroke: var(--ai); }
+        .pact .lbl { position: absolute; }
+        @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.32); } 100% { transform: scale(1); } }
+        .pacts .sp { flex: 1; }
+
+        .pbody { padding: 4px 12px 12px; }
+        .plikes { font-size: 11.5px; font-weight: 800; color: var(--ink); }
+        .plikes .who { color: var(--ink2); font-weight: 600; }
+        .pcap { font-size: 12.5px; line-height: 1.62; color: var(--ink2); margin-top: 5px; }
+        .pcap b { color: var(--ink); font-weight: 800; }
+        .pcap .rec { color: var(--ai); font-weight: 700; }
+        .ptip {
+            display: flex; gap: 6px; margin-top: 7px; padding: 8px 10px;
+            background: #f8f4ea; border: 1px solid #efe7d5; border-radius: 10px;
+            font-size: 11.5px; line-height: 1.6; color: #6a5b3c;
+        }
+        .ptip .em { flex: 0 0 auto; }
+        .ptags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .ptags span { font-size: 11px; font-weight: 600; color: var(--blue); }
+        .psrc { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
+        .psrc .t { font-size: 9.5px; font-weight: 800; color: var(--muted); }
+        .src-badge.gold { color: #7a5f2c; background: #f8f1df; border-color: #e8dcc0; }
+        .src-chip {
+            font-size: 9.5px; font-weight: 800; color: #6d5a33; background: #f6efe0;
+            border: 1px solid #e7d9bb; border-radius: 999px; padding: 2.5px 7px;
+        }
+        .src-chip:hover { background: #efe4cc; }
+        .src-chip.yt { color: #8d2b22; background: #fbeeea; border-color: #f0d2c9; }
+        .src-chip.of { color: #234a35; background: #edf5ef; border-color: #cfe3d5; }
+        .paddr {
+            display: flex; align-items: center; gap: 6px; margin-top: 8px;
+            font-size: 10.5px; color: var(--muted); font-weight: 600;
+        }
+        .paddr .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* ---------------- 3열 그리드 ---------------- */
+        .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 2px 0; }
+        .cell {
+            position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #e7e1d4;
+            display: block; width: 100%; text-align: left;
+        }
+        .cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .cell .fb { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 30px; }
+        .cell .fb::after {
+            content: ""; position: absolute; inset: 0; opacity: 0.15;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='70' viewBox='0 0 56 96'><g fill='none' stroke='%23ffffff' stroke-width='1'><path d='M28 0 L56 16 L28 32 L0 16 Z'/><path d='M28 30 L56 46 L28 62 L0 46 Z'/></g></svg>");
+            background-size: 40px 70px;
+        }
+        .cell .ov {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px;
+            background: rgba(12, 10, 7, 0.42); color: #fff; font-size: 12px; font-weight: 800;
+            opacity: 0; transition: opacity .18s ease;
+        }
+        .cell:hover .ov, .cell:focus-visible .ov { opacity: 1; }
+        .cell .cap {
+            position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 7px 5px;
+            background: linear-gradient(transparent, rgba(12, 10, 7, 0.62));
+            color: #fff; font-size: 9.5px; font-weight: 800; line-height: 1.2;
+            display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .cell .saved-dot {
+            position: absolute; top: 5px; right: 5px; width: 17px; height: 17px; border-radius: 50%;
+            background: rgba(255, 252, 244, 0.92); color: var(--ai); display: grid; place-items: center;
+        }
+        .cell .saved-dot svg { width: 10px; height: 10px; }
+        .grid-empty { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+
+        /* ---------------- 탭 공통 카드 ---------------- */
+        .section-head { padding: 16px 16px 8px; }
+        .section-eyebrow { font-family: "Noto Serif JP", serif; font-size: 10px; letter-spacing: 0.24em; color: var(--kin); font-weight: 700; }
+        .section-title { font-size: 18px; font-weight: 900; color: var(--ai); letter-spacing: -0.02em; margin-top: 3px; }
+        .section-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 4px; line-height: 1.55; }
+        .chiprow { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px 2px; scrollbar-width: none; }
+        .chiprow::-webkit-scrollbar { display: none; }
+        .chip {
+            flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--ink2);
+            background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+            padding: 6px 11px; transition: all .16s ease;
+        }
+        .chip .n { font-size: 9.5px; color: var(--muted); margin-left: 3px; }
+        .chip:active { transform: scale(0.97); }
+        .chip.on { background: var(--ai); border-color: var(--ai); color: #fdf6e7; }
+        .chip.on .n { color: #d8cbb0; }
+
+        /* ---------------- 필수템 ---------------- */
+        .progress-card {
+            margin: 10px 16px 0; padding: 12px 14px; background: var(--card);
+            border: 1px solid var(--line); border-radius: 14px;
+        }
+        .progress-top { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 800; color: var(--ai); }
+        .progress-top .pct { margin-left: auto; font-size: 11px; color: var(--muted); }
+        .progress-bar { height: 7px; border-radius: 99px; background: #efeade; overflow: hidden; margin-top: 8px; }
+        .progress-bar > i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #b3352c, #d8a24a); transition: width .35s ease; }
+        .progress-reset { margin-left: 8px; font-size: 10px; font-weight: 800; color: var(--muted); text-decoration: underline; }
+
+        .shop-grid { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 10px 16px 4px; }
+        @media (min-width: 620px) { .shop-grid { grid-template-columns: 1fr 1fr; } }
+        .shop-card {
+            background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+            overflow: hidden; display: flex; flex-direction: column;
+        }
+        .shop-card.done { background: #fcf9f1; border-color: #e6d9bb; }
+        .shop-visual {
+            position: relative; height: 92px; display: flex; align-items: center; gap: 10px; padding: 0 13px;
+            color: #fff; overflow: hidden;
+        }
+        .shop-visual::after {
+            content: ""; position: absolute; inset: 0; opacity: 0.15;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='70' viewBox='0 0 56 96'><g fill='none' stroke='%23ffffff' stroke-width='1'><path d='M28 0 L56 16 L28 32 L0 16 Z'/><path d='M28 30 L56 46 L28 62 L0 46 Z'/></g></svg>");
+            background-size: 40px 70px; pointer-events: none;
+        }
+        .shop-visual .em { font-size: 34px; filter: drop-shadow(0 3px 8px rgba(0,0,0,.28)); }
+        .shop-visual .jp { font-family: "Noto Serif JP", serif; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; opacity: 0.95; position: relative; z-index: 1; }
+        .shop-visual .cat-chip {
+            position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 800;
+            background: rgba(255, 252, 244, 0.9); color: var(--ai); border-radius: 999px; padding: 2.5px 7px; z-index: 1;
+        }
+        .shop-body { padding: 10px 12px 11px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .shop-name { display: flex; align-items: flex-start; gap: 7px; }
+        .shop-check {
+            flex: 0 0 auto; width: 18px; height: 18px; border-radius: 6px; margin-top: 1px;
+            border: 1.8px solid #c9bda3; background: #fffdfa; display: grid; place-items: center;
+            color: transparent; font-size: 11px; font-weight: 900; transition: all .15s ease;
+        }
+        .shop-card.done .shop-check { background: var(--shu); border-color: var(--shu); color: #fff; }
+        .shop-name h3 { font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+        .shop-card.done .shop-name h3 { color: #8b8478; text-decoration: line-through; text-decoration-color: #c9bda3; }
+        .shop-price { font-size: 11px; font-weight: 800; color: var(--shu); }
+        .shop-note { font-size: 11px; line-height: 1.55; color: var(--ink2); }
+        .shop-src { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+
+        .calc-card { margin: 14px 16px 0; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+        .calc-title { font-size: 12px; font-weight: 800; color: var(--ai); display: flex; align-items: center; gap: 6px; }
+        .calc-row { display: flex; gap: 6px; margin-top: 9px; }
+        .calc-row input {
+            min-width: 0; flex: 1; font-size: 12px; font-weight: 700; color: var(--ink);
+            background: #faf7ef; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+            font-family: inherit;
+        }
+        .calc-row input:focus { outline: 2px solid rgba(22, 35, 60, 0.15); border-color: var(--ai); }
+        .calc-out { display: flex; gap: 8px; margin-top: 8px; }
+        .calc-out > div { flex: 1; background: #f7f3e8; border: 1px solid #efe6d3; border-radius: 10px; padding: 7px 10px; }
+        .calc-out span { display: block; font-size: 9.5px; font-weight: 800; color: var(--muted); }
+        .calc-out b { display: block; font-size: 13px; font-weight: 900; color: var(--ai); margin-top: 2px; }
+
+        /* ---------------- 회화 스토리 ---------------- */
+        .ph-story {
+            margin: 12px 16px 0; border-radius: 18px; overflow: hidden; position: relative;
+            background: linear-gradient(150deg, #1d2b45, #16233c 45%, #2b2033);
+            color: #fdf7ea; min-height: 330px; display: flex; flex-direction: column;
+            box-shadow: 0 10px 30px rgba(22, 35, 60, 0.24);
+        }
+        .ph-story::before {
+            content: ""; position: absolute; inset: 0; opacity: 0.13;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='110' viewBox='0 0 60 104'><g fill='none' stroke='%23d8c08a' stroke-width='1'><path d='M30 0 L60 18 L30 36 L0 18 Z'/><path d='M30 34 L60 52 L30 70 L0 52 Z'/><path d='M30 68 L60 86 L30 104 L0 86 Z'/><path d='M0 18 L30 52 L30 104'/><path d='M60 18 L30 52'/></g></svg>");
+            background-size: 64px 110px; pointer-events: none;
+        }
+        .ph-bar { position: relative; z-index: 3; display: flex; gap: 3px; padding: 10px 10px 0; }
+        .ph-bar i { flex: 1; height: 2.5px; border-radius: 2px; background: rgba(255, 255, 255, 0.24); }
+        .ph-bar i.on { background: #f0d9a8; }
+        .ph-top { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 10px 14px 0; }
+        .ph-av {
+            width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+            background: linear-gradient(150deg, #b3352c, #8f2a23); font-size: 14px; flex: 0 0 auto;
+        }
+        .ph-meta { flex: 1; min-width: 0; }
+        .ph-meta b { display: block; font-size: 11.5px; font-weight: 800; }
+        .ph-meta span { display: block; font-size: 9.5px; color: #c9c2b4; font-weight: 600; margin-top: 1px; }
+        .ph-close { font-size: 18px; color: #e8dfcb; padding: 0 4px; }
+        .ph-main {
+            position: relative; z-index: 3; flex: 1; display: flex; flex-direction: column;
+            justify-content: center; gap: 10px; padding: 18px 20px 6px; text-align: center;
+        }
+        .ph-jp { font-family: "Noto Serif JP", serif; font-size: 25px; line-height: 1.5; font-weight: 700; letter-spacing: 0.01em; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3); }
+        .ph-kr { font-size: 13px; font-weight: 700; color: #f0d9a8; }
+        .ph-mean { font-size: 12px; line-height: 1.6; color: #dcd6c8; }
+        .ph-mean::before { content: "“"; }
+        .ph-mean::after { content: "”"; }
+        .ph-controls { position: relative; z-index: 4; display: flex; align-items: center; gap: 6px; padding: 6px 14px 14px; }
+        .ph-btn {
+            flex: 1; font-size: 11.5px; font-weight: 800; padding: 9px 8px; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); color: #fdf7ea;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .ph-btn:hover { background: rgba(255, 255, 255, 0.18); }
+        .ph-btn.round { flex: 0 0 auto; width: 40px; padding: 9px 0; position: relative; z-index: 4; }
+        .ph-btn svg { width: 15px; height: 15px; }
+        .ph-count { position: relative; z-index: 1; text-align: center; font-size: 10px; color: #a9a294; padding-bottom: 10px; }
+        .ph-nav { position: absolute; left: 0; right: 0; top: 54px; bottom: 66px; z-index: 2; display: flex; }
+        .ph-main, .ph-top, .ph-controls, .ph-bar { z-index: 3; }
+        .ph-nav button { flex: 1; background: transparent; }
+
+        .ph-list { padding: 12px 16px 0; display: flex; flex-direction: column; gap: 12px; }
+        .ph-group-head { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; }
+        .ph-group-head .jp { font-size: 10px; letter-spacing: 0.2em; color: var(--kin); font-weight: 700; }
+        .ph-group-head b { font-size: 12.5px; color: var(--ai); font-weight: 800; }
+        .ph-group-head .line { flex: 1; height: 1px; background: rgba(176, 141, 79, 0.3); }
+        .ph-item {
+            display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+            background: var(--card); border: 1px solid var(--line); border-radius: 11px; width: 100%;
+            text-align: left;
+        }
+        .ph-item:hover { border-color: #d9cfb8; background: #fdfaf3; }
+        .ph-item .txt { flex: 1; min-width: 0; }
+        .ph-item .j { font-family: "Noto Serif JP", serif; font-size: 13px; font-weight: 700; color: var(--ink); }
+        .ph-item .k { font-size: 10.5px; color: var(--kin); font-weight: 700; margin-top: 1px; }
+        .ph-item .m { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .ph-item .go { flex: 0 0 auto; color: var(--muted); }
+        .ph-item .go svg { width: 15px; height: 15px; }
+
+        /* ---------------- 찜 보관함 ---------------- */
+        .saved-head {
+            margin: 12px 16px 0; padding: 14px; border-radius: 16px; color: #fdf7ea;
+            background: linear-gradient(140deg, #23324f, #16233c 60%, #3a2a33);
+            position: relative; overflow: hidden;
+        }
+        .saved-head::after {
+            content: "旅"; position: absolute; right: -6px; bottom: -26px;
+            font-family: "Noto Serif JP", serif; font-size: 92px; color: rgba(216, 192, 138, 0.14);
+        }
+        .saved-head h2 { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+        .saved-head p { font-size: 11px; color: #cfc8ba; margin-top: 4px; line-height: 1.55; }
+        .saved-count { font-size: 26px; font-weight: 900; color: #f0d9a8; margin-top: 8px; letter-spacing: -0.03em; }
+        .saved-count small { font-size: 11px; color: #cfc8ba; font-weight: 700; margin-left: 4px; }
+        .saved-tools { display: flex; gap: 6px; margin: 12px 16px 0; }
+        .empty {
+            margin: 14px 16px; padding: 34px 20px; text-align: center;
+            border: 1px dashed #d8cfbb; border-radius: 16px; background: rgba(255, 253, 248, 0.7);
+        }
+        .empty .em { font-size: 34px; }
+        .empty h3 { font-size: 13px; font-weight: 800; color: var(--ai); margin-top: 8px; }
+        .empty p { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 4px; }
+        .empty button { margin-top: 12px; font-size: 12px; font-weight: 800; color: #fff7ef; background: var(--shu); padding: 9px 18px; border-radius: 10px; }
+
+        /* ---------------- 하단 탭바 ---------------- */
+        .tabbar {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+            background: rgba(253, 251, 246, 0.93);
+            backdrop-filter: blur(16px); border-top: 1px solid var(--line);
+            padding-bottom: var(--safe);
+        }
+        .tabbar-in { max-width: var(--rail); margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px 4px 6px; }
+        .tbtn {
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 4px 0; color: var(--muted); transition: color .16s ease;
+        }
+        .tbtn svg { width: 23px; height: 23px; }
+        .tbtn span { font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em; }
+        .tbtn.on { color: var(--ai); }
+        .tbtn.on svg { fill: rgba(22, 35, 60, 0.08); }
+        .tbtn .badge {
+            position: absolute; transform: translate(14px, -2px); min-width: 15px; height: 15px; padding: 0 4px;
+            border-radius: 99px; background: var(--shu); color: #fff; font-size: 9px; font-weight: 800;
+            display: grid; place-items: center;
+        }
+        .tbtn { position: relative; }
+
+        /* ---------------- 모달 · 시트 ---------------- */
+        .sheet {
+            position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center;
+            background: rgba(14, 12, 9, 0.55); backdrop-filter: blur(2px);
+            opacity: 0; pointer-events: none; transition: opacity .2s ease;
+        }
+        .sheet.open { opacity: 1; pointer-events: auto; }
+        .sheet-panel {
+            width: 100%; max-width: 560px; max-height: 92vh; background: var(--card);
+            border-radius: 20px 20px 0 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+            transform: translateY(16px); transition: transform .22s ease; position: relative;
+        }
+        .sheet.open .sheet-panel { transform: translateY(0); }
+        @media (min-width: 700px) {
+            .sheet { align-items: center; padding: 20px; }
+            .sheet-panel { border-radius: 18px; max-height: 88vh; }
+        }
+        .sheet-close {
+            position: sticky; top: 6px; z-index: 8; margin: 6px 8px 0 auto;
+            width: 32px; height: 32px; border-radius: 50%; background: rgba(252, 250, 245, 0.95);
+            color: var(--ai); display: grid; place-items: center; font-size: 14px;
+            border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        .sheet-panel .media { aspect-ratio: 4 / 5; }
+        .modal-head { display: flex; align-items: center; gap: 9px; padding: 12px 14px 10px; }
+        .modal-body { padding: 0 14px 18px; }
+        .modal-name { font-size: 16px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
+        .modal-jp { font-family: "Noto Serif JP", serif; font-size: 12px; color: var(--kin); font-weight: 700; margin-top: 2px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }
+        .info {
+            background: #faf6ec; border: 1px solid #efe6d3; border-radius: 11px; padding: 8px 10px;
+        }
+        .info span { display: block; font-size: 9.5px; font-weight: 800; color: var(--muted); }
+        .info b { display: block; font-size: 11.5px; font-weight: 800; color: var(--ai); margin-top: 2px; line-height: 1.4; }
+        .info.wide { grid-column: 1 / -1; }
+        .tipbox { margin-top: 10px; padding: 11px 12px; background: #f8f4ea; border: 1px solid #efe7d5; border-radius: 12px; }
+        .tipbox h4 { font-size: 11px; font-weight: 800; color: #7a5f2c; display: flex; align-items: center; gap: 5px; }
+        .tipbox p { font-size: 11.5px; line-height: 1.65; color: #5f5335; margin-top: 5px; }
+        .modal-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .mbtn {
+            flex: 1; min-width: 120px; text-align: center; font-size: 11.5px; font-weight: 800;
+            padding: 10px 12px; border-radius: 11px; background: var(--ai); color: #fdf6e7;
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .mbtn.ghost { background: #f2eee3; color: var(--ai); border: 1px solid var(--line); }
+        .mbtn.shu { background: var(--shu); }
+        .mbtn svg { width: 15px; height: 15px; }
+
+        /* 지도 · 채팅 시트 */
+        .map-panel { max-width: 720px; }
+        .map-box { height: 46vh; min-height: 280px; width: 100%; background: #e8e2d5; }
+        .map-tools { display: flex; gap: 6px; padding: 10px 14px 0; flex-wrap: wrap; }
+        .map-tools .mbtn { min-width: 0; flex: 0 0 auto; }
+        .map-note { padding: 8px 14px 0; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+        .add-box { margin: 10px 14px 18px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+        .add-box > summary { padding: 10px 12px; font-size: 11.5px; font-weight: 800; color: var(--ai); cursor: pointer; background: #faf6ec; list-style: none; }
+        .add-box > summary::-webkit-details-marker { display: none; }
+        .add-form { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 7px; }
+        .add-form .row { display: flex; gap: 6px; }
+        .add-form input, .add-form select, .add-form textarea {
+            flex: 1; min-width: 0; font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--ink);
+            background: #fcfaf4; border: 1px solid var(--line); border-radius: 9px; padding: 8px 9px;
+        }
+        .add-form .hint { font-size: 9.5px; color: var(--muted); }
+        .search-res { display: flex; flex-direction: column; gap: 5px; max-height: 170px; overflow-y: auto; }
+        .search-res button { text-align: left; padding: 7px 9px; border-radius: 8px; background: #fbf8f1; border: 1px solid var(--line); }
+        .search-res b { display: block; font-size: 11px; color: var(--ai); }
+        .search-res span { display: block; font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+
+        .chat-panel { max-width: 520px; }
+        .chat-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line2); }
+        .chat-head b { font-size: 13px; color: var(--ai); font-weight: 900; }
+        .chat-head input { width: 84px; font-size: 11px; font-weight: 700; text-align: center; padding: 5px 7px; border-radius: 8px; border: 1px solid var(--line); background: #faf7ef; font-family: inherit; }
+        .chat-body { height: 46vh; min-height: 260px; overflow-y: auto; padding: 12px 14px; background: #fbf8f1; display: flex; flex-direction: column; gap: 9px; }
+        .msg { display: flex; flex-direction: column; max-width: 84%; }
+        .msg.mine { align-self: flex-end; align-items: flex-end; }
+        .msg .who { font-size: 9.5px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+        .msg .bubble { padding: 8px 11px; border-radius: 14px; font-size: 12px; line-height: 1.55; background: #fff; border: 1px solid var(--line); color: var(--ink2); border-top-left-radius: 4px; }
+        .msg.mine .bubble { background: #f6e7c4; border-color: #ecd9ae; color: #4a3c1c; border-top-left-radius: 14px; border-top-right-radius: 4px; }
+        .msg .loc { display: block; margin-top: 6px; font-size: 10.5px; font-weight: 800; color: #fff7ef; background: var(--ai); border-radius: 8px; padding: 6px 9px; text-align: center; }
+        .chat-empty { margin: auto; font-size: 11.5px; color: var(--muted); font-weight: 600; text-align: center; }
+        .chat-foot { display: flex; gap: 6px; padding: 10px 12px calc(12px + var(--safe)); border-top: 1px solid var(--line2); }
+        .chat-foot input { flex: 1; font-family: inherit; font-size: 12px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: #fcfaf4; }
+        .chat-foot button { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; padding: 9px 13px; border-radius: 10px; background: var(--ai); color: #fdf6e7; }
+
+        /* ---------------- 토스트 ---------------- */
+        .toast-box {
+            position: fixed; top: 16px; left: 50%; transform: translate(-50%, -12px); z-index: 200;
+            opacity: 0; transition: all .25s ease; pointer-events: none; max-width: 92vw;
+        }
+        .toast-box.on { opacity: 1; transform: translate(-50%, 0); }
+        .toast {
+            background: rgba(22, 35, 60, 0.96); color: #f0d9a8; border: 1px solid rgba(216, 192, 138, 0.4);
+            font-size: 12px; font-weight: 700; padding: 10px 16px; border-radius: 999px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22); text-align: center;
+        }
+
+        /* ---------------- 반응형 ---------------- */
+        @media (min-width: 700px) {
+            :root { --rail: 760px; }
+            .profile { padding: 22px 22px 6px; }
+            .profile-row { gap: 28px; }
+            .avatar-lg { width: 104px; height: 104px; }
+            .avatar-lg .face { font-size: 27px; }
+            .stat b { font-size: 19px; }
+            .stories { padding: 10px 22px 18px; gap: 16px; }
+            .story { width: 76px; }
+            .story-ring { width: 74px; height: 74px; }
+            .feed { padding: 16px 22px 0; gap: 18px; }
+            .grid3 { gap: 4px; padding: 4px 22px; }
+            .viewbar { padding: 6px 22px; }
+            .viewbar .vbtn { flex: 0 0 auto; padding: 8px 16px; }
+            .viewbar .count { margin-left: auto; }
+            .filter-note { margin: 14px 22px 0; }
+            .ph-story { margin: 14px 22px 0; min-height: 380px; }
+            .ph-jp { font-size: 30px; }
+            .section-head, .chiprow, .progress-card, .calc-card, .saved-head, .saved-tools { margin-left: 22px; margin-right: 22px; }
+            .section-head { padding-left: 0; padding-right: 0; }
+            .chiprow { padding-left: 22px; padding-right: 22px; }
+            .shop-grid { padding: 12px 22px 4px; }
+            .ph-list { padding: 14px 22px 0; }
+            .empty { margin: 16px 22px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { animation: none !important; transition: none !important; }
+            html { scroll-behavior: auto; }
+        }
+
+    </style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+    <!-- ================= 상단 바 ================= -->
+    <header class="topbar">
+        <div class="topbar-in">
+            <a class="brand" href="#top" aria-label="맨 위로">
+                <span class="brand-seal jp">旅</span>
+                <span class="brand-txt">
+                    <span class="brand-jp">名古屋旅帖</span>
+                    <span class="brand-kr">NAGOYA · 2027.01.14—17</span>
+                </span>
+            </a>
+            <span class="topbar-spacer"></span>
+            <button class="icon-btn" id="btn-map" type="button" aria-label="지도 열기" title="지도">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-chat" type="button" aria-label="친구 채팅" title="친구 채팅">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.6-4.1A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/><circle cx="9" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="12.5" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="16" cy="11" r=".9" fill="currentColor" stroke="none"/></svg>
+                <span class="dot-badge hide" id="chat-badge"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= 프로필 헤더 ================= -->
+    <section class="profile" id="top">
+        <div class="profile-row">
+            <div class="avatar-lg">
+                <div class="inner">
+                    <div class="face" id="profile-face">
+                        <img id="profile-img" alt="나고야 여행" />
+                        <span id="profile-initial" class="jp">名</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat"><button type="button" data-go="feed" id="stat-places-btn"><b id="stat-places">53</b><span>장소</span></button></div>
+                <div class="stat"><button type="button" data-go="shopping"><b id="stat-items">48</b><span>필수템</span></button></div>
+                <div class="stat"><button type="button" data-go="saved"><b id="stat-saved">0</b><span>내 찜</span></button></div>
+            </div>
+        </div>
+        <div class="profile-bio">
+            <div class="profile-name">형민 · 윤정 · 다연 · 희진</div>
+            <div class="profile-handle">@nagoya_2027 · 名古屋旅帖</div>
+            <p class="profile-desc">
+                <b>2027.01.14 — 01.17</b> · 3박 4일 <span class="jp-inline">名古屋</span><br />
+                캠핑 · 위스키 · 쇼핑 · 미소오뎅. 53곳을 인스타 피드처럼 한 장씩 넘겨보고, 마음에 드는 곳만 찜해 두세요.
+            </p>
+            <div class="tags-line">
+                <span class="mini-tag">🍢 오뎅바 8</span>
+                <span class="mini-tag">🍜 로컬·맛집 13</span>
+                <span class="mini-tag">🛍️ 쇼핑 11</span>
+                <span class="mini-tag">🗣️ 회화 63</span>
+            </div>
+            <div class="profile-actions">
+                <button class="btn-soft" type="button" id="btn-map2">🗺️ 지도 보기</button>
+                <button class="btn-soft" type="button" data-go="saved">🔖 찜 보관함</button>
+                <button class="btn-soft shu" type="button" data-go="shopping">🛍️ 필수템</button>
+            </div>
+            <div class="sync-line">
+                <span class="sync-dot" id="sync-dot"></span>
+                <span id="sync-text">실시간 공유 연결 확인 중…</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 스토리 하이라이트 ================= -->
+    <div class="stories" id="stories" aria-label="스토리 하이라이트"></div>
+
+    <!-- ================= 피드/그리드 전환 바 ================= -->
+    <div class="viewbar" id="viewbar">
+        <button type="button" class="vbtn on" data-view="feed" id="vbtn-feed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 11h16M4 16h16M4 21h10"/></svg>
+            피드
+        </button>
+        <button type="button" class="vbtn" data-view="grid" id="vbtn-grid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>
+            그리드
+        </button>
+        <span class="count" id="feed-count">53곳</span>
+    </div>
+
+    <main>
+        <!-- 피드 -->
+        <section id="view-feed">
+            <div id="filter-note"></div>
+            <div class="feed" id="feed"></div>
+        </section>
+
+        <!-- 3열 그리드 -->
+        <section id="view-grid" hidden>
+            <div id="grid-note"></div>
+            <div class="grid3" id="grid"></div>
+        </section>
+
+        <!-- 필수템 -->
+        <section id="view-shopping" hidden>
+            <div class="section-head">
+                <div class="section-eyebrow">SHOPPING LIST</div>
+                <h2 class="section-title">🛍️ 이번 여행 필수템 <span id="shop-total">48</span></h2>
+                <p class="section-sub">돈키호테 · 드럭스토어 · 편의점 · 나고야 한정 · 기념품. 카드를 누르면 담은 표시가 됩니다. 출처 링크로 실제 후기까지 확인하세요.</p>
+            </div>
+            <div class="progress-card">
+                <div class="progress-top">
+                    <span>🧺 담은 필수템</span>
+                    <span class="pct" id="ck-progress-text">0 / 48 (0%)</span>
+                    <button class="progress-reset" type="button" id="ck-reset">초기화</button>
+                </div>
+                <div class="progress-bar"><i id="ck-progress-bar"></i></div>
+            </div>
+            <div class="chiprow" id="ck-filters"></div>
+            <div class="shop-grid" id="ck-list"></div>
+
+            <div class="section-head" style="padding-top:22px">
+                <div class="section-eyebrow">SHOP SPOTS</div>
+                <h2 class="section-title">🛒 쇼핑 스팟 11곳</h2>
+                <p class="section-sub">캠핑·아웃도어부터 위스키, 면세점까지. 눌러서 상세를 보세요.</p>
+            </div>
+            <div class="grid3" id="shop-spots" style="padding:2px 10px"></div>
+
+            <div class="calc-card">
+                <div class="calc-title">💴 엔화 계산기 <span style="font-weight:700;color:var(--muted);font-size:10.5px">(1,000엔 기준 환율)</span></div>
+                <div class="calc-row">
+                    <input type="number" id="calc-yen" inputmode="numeric" placeholder="엔화 금액 (예: 8500)" />
+                    <input type="number" id="calc-rate" inputmode="numeric" value="930" aria-label="100엔당 원화 환율" />
+                </div>
+                <div class="calc-row" style="gap:5px;margin-top:6px">
+                    <button class="btn-soft" type="button" data-yen="500">+500엔</button>
+                    <button class="btn-soft" type="button" data-yen="1000">+1,000엔</button>
+                    <button class="btn-soft" type="button" data-yen="5000">+5,000엔</button>
+                    <button class="btn-soft" type="button" data-yen="0">지우기</button>
+                </div>
+                <div class="calc-out">
+                    <div><span>원화 환산</span><b id="calc-krw">0원</b></div>
+                    <div><span>4인 더치페이</span><b id="calc-split">0원</b></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 회화 -->
+        <section id="view-phrases" hidden>
+            <div class="section-head">
+                <div class="section-eyebrow">TRAVEL PHRASES</div>
+                <h2 class="section-title">🗣️ 일본어 회화 <span id="ph-total">63</span>문장</h2>
+                <p class="section-sub">스토리처럼 넘기며 상황별 문장을 익히세요. 카드를 누르면 복사, 🔊를 누르면 일본어 발음이 나옵니다.</p>
+            </div>
+            <div class="chiprow" id="ph-filters"></div>
+            <div class="ph-story" id="ph-story">
+                <div class="ph-bar" id="ph-bar"></div>
+                <div class="ph-top">
+                    <div class="ph-av" id="ph-av">話</div>
+                    <div class="ph-meta"><b>名古屋旅帖 · 회화 카드</b><span id="ph-group-label">오뎅바·이자카야</span></div>
+                </div>
+                <div class="ph-nav">
+                    <button type="button" data-ph="prev" aria-label="이전 문장"></button>
+                    <button type="button" data-ph="next" aria-label="다음 문장"></button>
+                </div>
+                <div class="ph-main">
+                    <div class="ph-jp" id="ph-jp">すみません、二人です。</div>
+                    <div class="ph-kr" id="ph-kr">스미마센, 후타리데스</div>
+                    <div class="ph-mean" id="ph-mean">저기요, 두 명이에요.</div>
+                </div>
+                <div class="ph-controls">
+                    <button class="ph-btn round" type="button" data-ph="prev" aria-label="이전">◀</button>
+                    <button class="ph-btn" type="button" id="ph-copy">📋 복사</button>
+                    <button class="ph-btn" type="button" id="ph-speak">🔊 듣기</button>
+                    <button class="ph-btn round" type="button" data-ph="next" aria-label="다음">▶</button>
+                </div>
+                <div class="ph-count" id="ph-count">1 / 63</div>
+            </div>
+            <div class="ph-list" id="ph-list"></div>
+        </section>
+
+        <!-- 찜 보관함 -->
+        <section id="view-saved" hidden>
+            <div class="saved-head">
+                <h2>🔖 내 찜 보관함</h2>
+                <p>일정표 대신, 마음에 든 장소만 모아 두는 컬렉션입니다. 폰과 PC가 같은 계정으로 실시간 공유됩니다.</p>
+                <div class="saved-count"><span id="saved-count">0</span><small>곳 저장됨</small></div>
+            </div>
+            <div class="saved-tools">
+                <button class="btn-soft" type="button" id="saved-map">🗺️ 찜한 곳 지도</button>
+                <button class="btn-soft" type="button" data-go="feed">📸 피드로 돌아가기</button>
+            </div>
+            <div class="grid3" id="saved-grid" style="padding:8px 10px"></div>
+            <div id="saved-empty"></div>
+        </section>
+    </main>
+</div>
+
+<!-- ================= 하단 인스타 탭바 ================= -->
+<nav class="tabbar" aria-label="주요 메뉴">
+    <div class="tabbar-in" id="tabbar">
+        <button class="tbtn on" type="button" data-tab="feed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.3 12 3l9 7.3V21H3Z"/><path d="M9 21v-7h6v7"/></svg>
+            <span>홈</span>
+        </button>
+        <button class="tbtn" type="button" data-tab="grid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></svg>
+            <span>탐색</span>
+        </button>
+        <button class="tbtn" type="button" data-tab="shopping">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l1.2 13H4.3L5.5 8Z"/><path d="M9 8V6.2A3 3 0 0 1 15 6.2V8"/></svg>
+            <span>필수템</span>
+        </button>
+        <button class="tbtn" type="button" data-tab="phrases">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5H8l-4 3V11.5A7.5 7.5 0 0 1 12 4h.5A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8.5 10h7M8.5 13h4"/></svg>
+            <span>회화</span>
+        </button>
+        <button class="tbtn" type="button" data-tab="saved">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-4 7 4V5a2 2 0 0 0-2-2Z"/></svg>
+            <span>찜</span>
+            <span class="badge hide" id="tab-saved-badge">0</span>
+        </button>
+    </div>
+</nav>
+
+<!-- ================= 포스트 상세 시트 ================= -->
+<div class="sheet" id="sheet-post" role="dialog" aria-modal="true" aria-label="장소 상세">
+    <div class="sheet-panel" id="post-panel">
+        <button class="sheet-close" type="button" data-close="post" aria-label="닫기">✕</button>
+        <div id="post-content"></div>
+    </div>
+</div>
+
+<!-- ================= 지도 시트 ================= -->
+<div class="sheet" id="sheet-map" role="dialog" aria-modal="true" aria-label="지도">
+    <div class="sheet-panel map-panel">
+        <button class="sheet-close" type="button" data-close="map" aria-label="닫기">✕</button>
+        <div class="chat-head" style="padding-top:14px"><b>🗺️ 나고야 지도</b><span style="margin-left:auto;font-size:10px;font-weight:700;color:var(--muted)" id="map-count"></span></div>
+        <div class="map-tools">
+            <button class="mbtn ghost" type="button" id="map-fit">전체 보기</button>
+            <button class="mbtn ghost" type="button" id="map-me">📍 내 위치</button>
+            <button class="mbtn ghost" type="button" id="map-saved-only">🔖 찜한 곳만</button>
+        </div>
+        <div class="map-note" id="map-note">핀을 누르면 장소 이름이 뜨고, 이름을 누르면 상세가 열립니다.</div>
+        <div class="map-box" id="travel-map"></div>
+        <details class="add-box">
+            <summary>＋ 친구와 함께 장소 추가하기</summary>
+            <form class="add-form" id="add-form">
+                <div class="row">
+                    <input type="text" id="add-search" placeholder="일본 지명·주소 검색 (예: 나고야역)" />
+                    <button class="btn-soft" type="button" id="add-search-btn" style="flex:0 0 auto;padding:8px 12px">검색</button>
+                </div>
+                <div class="search-res hide" id="add-results"></div>
+                <div class="row">
+                    <input type="text" id="add-name" required placeholder="장소 이름" />
+                    <select id="add-category" aria-label="분류">
+                        <option value="음식">음식</option><option value="주점">주점</option><option value="카페">카페</option>
+                        <option value="관광">관광</option><option value="명소">명소</option><option value="쇼핑">쇼핑</option><option value="숙소">숙소</option>
+                    </select>
+                </div>
+                <input type="text" id="add-address" required placeholder="주소 (검색하면 자동 입력)" />
+                <div class="row">
+                    <input type="number" step="any" id="add-lat" required placeholder="위도 35.1709" />
+                    <input type="number" step="any" id="add-lng" required placeholder="경도 136.8815" />
+                </div>
+                <input type="text" id="add-memo" placeholder="한 줄 메모 (예: 22시까지 영업, 현금만)" />
+                <button class="mbtn" type="submit">친구들에게 공유하기</button>
+                <p class="hint">추가한 장소는 피드와 지도에 실시간으로 나타납니다.</p>
+            </form>
+        </details>
+    </div>
+</div>
+
+<!-- ================= 채팅 시트 ================= -->
+<div class="sheet" id="sheet-chat" role="dialog" aria-modal="true" aria-label="친구 채팅">
+    <div class="sheet-panel chat-panel">
+        <button class="sheet-close" type="button" data-close="chat" aria-label="닫기">✕</button>
+        <div class="chat-head" style="padding-top:14px">
+            <b>💬 여행 친구 채팅</b>
+            <input type="text" id="chat-nick" maxlength="10" value="여행친구" aria-label="내 닉네임" />
+        </div>
+        <div class="chat-body" id="chat-body"></div>
+        <div class="chat-foot">
+            <input type="text" id="chat-input" placeholder="친구에게 메시지 보내기" />
+            <button type="button" id="chat-send">보내기</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-box" id="toast-box"><div class="toast" id="toast"></div></div>
+
+<script>
+    /* 이미지 로드 실패 시 그라데이션 카드로 자연스럽게 대체 */
+    window.__imgFail = function (el) {
+        try {
+            el.dataset.failed = "1";
+            el.style.display = "none";
+            el.setAttribute("aria-hidden", "true");
+        } catch (e) { /* noop */ }
+    };
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =====================================================================
+       0. 데이터 (기존 53곳 · 48종 · 63문장 그대로)
+       ===================================================================== */
+    const PLACES = [{"id":"day1-1","day":"1","dayLabel":"1일차 · 1월 14일","time":"오후 1시","category":"관광","rating":4.5,"name":"나고야역 도착 및 짐 보관","jpName":"名古屋駅","address":"愛知県名古屋市中村区名駅1-1-4","lat":35.1709,"lng":136.8815,"cost":"공항 열차 약 1,430엔","recommend":"공항 특급 열차 뮤스카이 탑승 후 숙소 체크인","youtubeTip":"나고야역 금시계 앞에서 친구들과 출발 인증샷 찍고 짐 맡기기","image":"https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=500&q=80"},{"id":"day1-2","day":"1","dayLabel":"1일차 · 1월 14일","time":"오후 2시 30분","category":"음식","rating":4.5,"name":"야바톤 야바초 본점","jpName":"矢場とん 矢場町本店","address":"愛知県名古屋市中区大須3-6-18","lat":35.1633,"lng":136.9065,"cost":"1인 약 1,900엔","recommend":"철판 된장 돈까스(텟판 로스카츠) 정식","youtubeTip":"뜨거운 철판 위 양배추에 붉은 된장 소스를 직접 부어주는 퍼포먼스가 최고 인기","image":"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=500&q=80"},{"id":"day1-3","day":"1","dayLabel":"1일차 · 1월 14일","time":"오후 4시","category":"명소","rating":4.4,"name":"오스 상점가와 오스 관음","jpName":"大須商店街・大須観音","address":"愛知県名古屋市中区大須2-21-47","lat":35.1597,"lng":136.8995,"cost":"입장 무료 (간식 약 1,000엔)","recommend":"가라아게, 와라비모찌, 빈티지 숍 구경","youtubeTip":"지붕이 있어 1월 추위에도 따뜻하게 구경 가능하며 길거리 간식 투어 필수 코스","image":"https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=500&q=80"},{"id":"day1-4","day":"1","dayLabel":"1일차 · 1월 14일","time":"오후 6시 30분","category":"명소","rating":4.5,"name":"오아시스 21과 미라이타워 야경","jpName":"オアシス21・中部電力ミライタワー","address":"愛知県名古屋市東区東桜1-11-1","lat":35.1708,"lng":136.9094,"cost":"옥상 무료 / 전망대 1,300엔","recommend":"물의 우주선 옥상에서 미라이타워 야경 촬영","youtubeTip":"해 질 녘 옥상 물결 바닥에 비치는 타워 조명이 나고야 최고의 인생샷 포인트","image":"https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=500&q=80"},{"id":"day1-5","day":"1","dayLabel":"1일차 · 1월 14일","time":"오후 8시","category":"주점","rating":4.4,"name":"세카이노 야마짱 본점","jpName":"世界の山ちゃん 本店","address":"愛知県名古屋市中区栄4-9-6","lat":35.1669,"lng":136.9114,"cost":"1인 약 2,000엔","recommend":"환상의 닭날개 튀김(테바사키)과 생맥주","youtubeTip":"매콤짭짤한 후추 맛 중독성이 강해 1인 2접시씩 시켜 맥주와 즐기는 것이 정석","image":"https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=500&q=80"},{"id":"day2-1","day":"2","dayLabel":"2일차 · 1월 15일","time":"오전 9시","category":"카페","rating":4.4,"name":"코메다 커피 사카에점","jpName":"コメダ珈琲店 栄広小路店","address":"愛知県名古屋市中区栄3-3-21","lat":35.1695,"lng":136.9062,"cost":"1인 약 600엔","recommend":"커피 주문 시 무료 제공되는 나고야식 팥 토스트","youtubeTip":"오전 11시 전 음료 한 잔만 시켜도 두꺼운 식빵과 달콤한 팥앙금이 무료 제공","image":"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=80"},{"id":"day2-2","day":"2","dayLabel":"2일차 · 1월 15일","time":"오전 10시 30분","category":"관광","rating":4.5,"name":"나고야성과 긴샤치 요코초","jpName":"名古屋城・金シャチ横丁","address":"愛知県名古屋市中区本丸1-1","lat":35.1856,"lng":136.8997,"cost":"성인 500엔","recommend":"황금빛 혼마루 어전 관람과 금박 아이스크림","youtubeTip":"눈부신 황금 벽화가 복원된 혼마루 어전 내부 관람은 절대 놓치지 말아야 할 필수 코스","image":"https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=500&q=80"},{"id":"day2-3","day":"2","dayLabel":"2일차 · 1월 15일","time":"오후 1시","category":"음식","rating":4.7,"name":"아쓰타 호라이켄 마쓰자카야점","jpName":"あつた蓬莱軒 松坂屋店","address":"愛知県名古屋市中区栄3-30-8 松坂屋南館10F","lat":35.1647,"lng":136.9082,"cost":"1인 약 4,600엔","recommend":"150년 원조 숯불 장어덮밥(히쓰마부시)","youtubeTip":"유튜브 평점 1위: 그냥 먹기, 파·와사비 비벼 먹기, 녹차 육수 말아 먹기 3단계 필수","image":"https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=500&q=80"},{"id":"day2-4","day":"2","dayLabel":"2일차 · 1월 15일","time":"오후 3시 30분","category":"명소","rating":4.4,"name":"시케미치 전통 거리와 엔돈지 상점가","jpName":"四間道・円頓寺商店街","address":"愛知県名古屋市西区那古野1-36","lat":35.1757,"lng":136.8913,"cost":"산책 무료","recommend":"옛 일본 창고 골목 산책과 조용한 카페 투어","youtubeTip":"관광객이 적어 일본 특유의 고즈넉한 감성 사진 찍기 가장 좋은 숨은 산책길","image":"https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=80"},{"id":"day2-5","day":"2","dayLabel":"2일차 · 1월 15일","time":"오후 6시 30분","category":"명소","rating":4.6,"name":"미드랜드 스퀘어 스카이 프롬나드","jpName":"ミッドランドスクエア スカイプロムナード","address":"愛知県名古屋市中村区名駅4-7-1","lat":35.1702,"lng":136.8851,"cost":"성인 1,000엔","recommend":"46층 야외 전망대 360도 파노라마 야경","youtubeTip":"저녁 7시 전후 매시 정각에 펼쳐지는 안개와 조명 쇼 시간에 맞춰 입장 추천","image":"https://images.unsplash.com/photo-1513407030348-c983a97b98d8?auto=format&fit=crop&w=500&q=80"},{"id":"day3-1","day":"3","dayLabel":"3일차 · 1월 16일","time":"오전 10시","category":"관광","rating":4.6,"name":"아쓰타 신궁과 궁 기시멘","jpName":"熱田神宮・宮きしめん","address":"愛知県名古屋市熱田区神宮1-1-1","lat":35.1281,"lng":136.9085,"cost":"입장 무료 / 기시멘 약 850엔","recommend":"천년 삼나무 숲길 산책 후 경내 야외 납작우동","youtubeTip":"겨울 아침 숲속 야외 테이블에서 먹는 따뜻한 납작우동(기시멘)이 압도적 인기","image":"https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?auto=format&fit=crop&w=500&q=80"},{"id":"day3-2","day":"3","dayLabel":"3일차 · 1월 16일","time":"오후 1시","category":"관광","rating":4.5,"name":"도쿠가와엔 일본 전통 정원","jpName":"徳川園","address":"愛知県名古屋市東区徳川町1001","lat":35.1841,"lng":136.9333,"cost":"성인 300엔","recommend":"연못과 폭포, 1월 한정 겨울 모란꽃 감상","youtubeTip":"1월에는 짚 지붕 아래 피어난 겨울 모란이 장관이며 도니치 에코티켓 할인 가능","image":"https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=500&q=80"},{"id":"day3-3","day":"3","dayLabel":"3일차 · 1월 16일","time":"오후 3시 30분","category":"쇼핑","rating":4.4,"name":"사카에 돈키호테와 파르코 백화점","jpName":"ドン・キホーテ 栄本店","address":"愛知県名古屋市中区錦3-17-15","lat":35.1692,"lng":136.9068,"cost":"5,500엔 이상 면세 가능","recommend":"곤약젤리, 동전 파스, 이치란 키트, 캐릭터 굿즈","youtubeTip":"24시간 영업해 밤늦게 쇼핑하기 좋으며 바로 옆 파르코 캐릭터 매장까지 한 번에 정복","image":"https://images.unsplash.com/photo-1554797589-7241bb691973?auto=format&fit=crop&w=500&q=80"},{"id":"day3-4","day":"3","dayLabel":"3일차 · 1월 16일","time":"오후 6시 30분","category":"음식","rating":4.5,"name":"미센 야바점","jpName":"味仙 矢場店","address":"愛知県名古屋市中区大須3-6-3","lat":35.1636,"lng":136.9056,"cost":"1인 약 1,500엔","recommend":"얼큰한 대만 라멘, 마늘 볶음밥, 청경채 볶음","youtubeTip":"여행 3일 차 느끼함을 완벽히 날려주는 한국인 극찬 해장 맛집 (덜 맵게 주문 가능)","image":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80"},{"id":"day4-1","day":"4","dayLabel":"4일차 · 1월 17일","time":"오전 9시","category":"카페","rating":4.6,"name":"부초 커피","jpName":"ブチョーコーヒー","address":"愛知県名古屋市中村区名駅南1-10-9","lat":35.1667,"lng":136.886,"cost":"1인 약 1,100엔","recommend":"수제 팥앙금과 콩가루 버터 반반 토스트","youtubeTip":"유튜브 브런치 1위: 인절미 맛 콩가루 버터와 달지 않은 수제 팥의 환상 조합","image":"https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80"},{"id":"day4-2","day":"4","dayLabel":"4일차 · 1월 17일","time":"오전 11시","category":"명소","rating":4.5,"name":"노리타케의 숲과 대형 서점 포토존","jpName":"ノリタケの森・イオンモール則武新町","address":"愛知県名古屋市西区則武新町3-1-36","lat":35.1795,"lng":136.8819,"cost":"입장 무료","recommend":"붉은 벽돌 정원 산책, 거울 천장 대형 책장 촬영","youtubeTip":"바로 옆 이온몰 1~2층 거울 천장 책장에서 인생 사진 남기고 출국 전 쇼핑까지","image":"https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=500&q=80"},{"id":"day4-3","day":"4","dayLabel":"4일차 · 1월 17일","time":"오후 1시 30분","category":"음식","rating":4.4,"name":"나고야역 에스카 지하상가","jpName":"エスカ地下街","address":"愛知県名古屋市中村区椿町6-9","lat":35.1706,"lng":136.8794,"cost":"식사 및 선물 약 3,000엔","recommend":"반카쿠 새우 전병(유카리), 우이로 떡, 마지막 식사","youtubeTip":"나고야역 지하 직결이라 춥지 않게 마지막 식사와 새우 과자 선물을 한 번에 해결","image":"https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=500&q=80"},{"id":"local-1","day":"local","dayLabel":"로컬 숨은 맛집","time":"점심·저녁 추천","category":"음식","rating":4.7,"name":"돈까스 라무치","jpName":"みそかつ 味処 叶・らむちぃ","address":"愛知県名古屋市中区栄3-15-6","lat":35.1671,"lng":136.9076,"cost":"1인 약 1,800엔","recommend":"파가 산더미처럼 올라간 파 된장 돈까스","youtubeTip":"현지인 극찬: 야바톤보다 느끼함이 덜하고 알싸한 대파와 진한 된장 소스가 한국인 취향 저격","image":"https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=500&q=80"},{"id":"local-2","day":"local","dayLabel":"로컬 110년 노포","time":"점심·저녁 추천","category":"음식","rating":4.6,"name":"이바쇼 본점","jpName":"いば昇 本店","address":"愛知県名古屋市中区錦3-13-22","lat":35.1704,"lng":136.9047,"cost":"1인 약 4,200엔","recommend":"단맛을 줄이고 담백하게 구운 전통 장어덮밥","youtubeTip":"로컬 단골 성지: 호라이켄보다 덜 달고 깔끔한 숯불 향을 즐기는 현지 미식가들의 원픽","image":"https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?auto=format&fit=crop&w=500&q=80"},{"id":"local-3","day":"local","dayLabel":"로컬 60년 선술집","time":"오후 5시 ~ 밤","category":"주점","rating":4.6,"name":"논키야 서서 먹는 오뎅 술집","jpName":"のんき屋","address":"愛知県名古屋市西区名駅2-18-6","lat":35.1743,"lng":136.8819,"cost":"1인 약 1,500엔","recommend":"진한 붉은 된장 오뎅과 숯불 닭꼬치, 병맥주","youtubeTip":"진짜 일본 드라마 감성: 나고야역 뒤편 골목에서 퇴근한 현지인들과 어깨 맞대고 먹는 꼬치","image":"https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=500&q=80"},{"id":"local-4","day":"local","dayLabel":"로컬 새벽·아침 시장","time":"오전 7시 ~ 11시","category":"음식","rating":4.5,"name":"야나기바시 중앙 수산시장","jpName":"柳橋中央市場","address":"愛知県名古屋市中村区名駅4-15-2","lat":35.1686,"lng":136.8886,"cost":"해산물 덮밥 약 1,500엔","recommend":"갓 썰어 올린 참치·연어 해산물 덮밥과 튀김","youtubeTip":"나고야역 도보 5분 숨은 어시장: 관광객이 거의 없고 신선한 스시와 회덮밥이 압도적 가성비","image":"https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=500&q=80"},{"id":"local-5","day":"local","dayLabel":"로컬 줄 서는 빵집","time":"오전 8시 ~ 오후","category":"카페","rating":4.6,"name":"츠바메 빵과 우유","jpName":"つばめパン＆Milk 名駅店","address":"愛知県名古屋市中村区名駅4-26-25","lat":35.168,"lng":136.8855,"cost":"1인 약 950엔","recommend":"포동포동한 오믈렛 샌드위치와 치즈 토스트","youtubeTip":"현지인 아침 1등: 칼로 자르면 몽글몽글한 계란과 치즈가 흘러내리는 인생 오믈렛 토스트","image":"https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=500&q=80"},{"id":"local-6","day":"local","dayLabel":"로컬 감성 골목","time":"오후 산책 추천","category":"명소","rating":4.5,"name":"카쿠오잔 전통 골목과 닛타이절","jpName":"覚王山参道・日泰寺","address":"愛知県名古屋市千種区山門町2","lat":35.167,"lng":136.954,"cost":"산책 무료","recommend":"수제 과일 찹쌀떡, 로컬 소품 숍, 조용한 사찰","youtubeTip":"사카에에서 지하철 10분 거리로 아기자기한 공방과 디저트 가게가 모여 있는 현지인 데이트 코스","image":"https://images.unsplash.com/photo-1526481280693-3bfa7568e0f3?auto=format&fit=crop&w=500&q=80"},{"id":"extra-1","day":"extra","dayLabel":"별도 추천 맛집","time":"언제든 방문 추천","category":"음식","rating":4.6,"name":"마루야 혼텐 나고야역점","jpName":"まるや本店 名駅店","address":"愛知県名古屋市中村区名駅1-2-1 名鉄百貨店9F","lat":35.1696,"lng":136.8832,"cost":"1인 약 4,500엔","recommend":"바삭함이 살아있는 장어덮밥(히쓰마부시)","youtubeTip":"호라이켄과 쌍벽을 이루는 맛집으로 껍질이 더욱 바삭해 한국인 재방문율 최상위","image":"https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80"},{"id":"extra-2","day":"extra","dayLabel":"별도 추천 맛집","time":"점심·저녁 추천","category":"음식","rating":4.6,"name":"멘야 하나비 사카에점","jpName":"麺屋はなび 栄店","address":"愛知県名古屋市中区栄4-12-22","lat":35.166,"lng":136.909,"cost":"1인 약 1,100엔","recommend":"세상 최초 원조 대만 비빔 라멘(타이완 마제소바)","youtubeTip":"면을 다 먹고 남은 양념에 무료로 주는 작은 밥(오이메시)을 꼭 비벼 먹어야 완성","image":"https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=500&q=80"},{"id":"extra-3","day":"extra","dayLabel":"별도 추천 맛집","time":"추운 날 강추","category":"음식","rating":4.5,"name":"야마모토야 소혼케 본가","jpName":"山本屋総本家 本家","address":"愛知県名古屋市中区栄3-12-19","lat":35.1674,"lng":136.9064,"cost":"1인 약 1,600엔","recommend":"뚝배기 된장 우동(미소니코미 우동)과 공깃밥","youtubeTip":"구멍 없는 뚝배기 뚜껑에 우동을 덜어 식혀 먹는 것이 나고야 현지인 전통 방식","image":"https://images.unsplash.com/photo-1618841557871-b4664fbf0cb3?auto=format&fit=crop&w=500&q=80"},{"id":"extra-4","day":"extra","dayLabel":"별도 추천 주점","time":"저녁 야식 추천","category":"주점","rating":4.5,"name":"후라이보 사카에점","jpName":"風来坊 栄店","address":"愛知県名古屋市中区栄4-6-1","lat":35.1683,"lng":136.9049,"cost":"1인 약 2,200엔","recommend":"달콤짭짤한 원조 간장 닭날개 튀김(테바사키)","youtubeTip":"야마짱이 매콤한 후추 맛이라면 후라이보는 달콤짭짤한 간장 양념이라 호불호 없음","image":"https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=500&q=80"},{"id":"extra-5","day":"extra","dayLabel":"별도 추천 카페","time":"디저트 추천","category":"카페","rating":4.7,"name":"하브스 사카에 본점","jpName":"ハーブス 栄本店","address":"愛知県名古屋市中区錦3-6-17","lat":35.1712,"lng":136.9066,"cost":"케이크 1조각 약 980엔","recommend":"제철 과일이 듬뿍 들어간 밀크레이프 케이크","youtubeTip":"일본 전국에서 줄 서는 하브스의 진짜 시작점이 바로 나고야 사카에 본점입니다","image":"https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=500&q=80"},{"id":"extra-6","day":"extra","dayLabel":"별도 추천 카페","time":"아침·오후 추천","category":"카페","rating":4.5,"name":"카코 하나구루마 본점","jpName":"コーヒーハウスかこ 花車本店","address":"愛知県名古屋市中村区名駅5-16-17","lat":35.1726,"lng":136.8902,"cost":"1인 약 1,000엔","recommend":"팥앙금, 생크림, 수제 잼 4종 샹티루즈 토스트","youtubeTip":"4등분 식빵 위에 알록달록한 수제 과일 잼과 생크림이 올라간 비주얼 끝판왕 카페","image":"https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=500&q=80"},{"id":"shop-1","day":"shopping","dayLabel":"쇼핑 · 캠핑·아웃도어","time":"오전 10시 ~ 오후 8시","category":"쇼핑","rating":4.7,"name":"알펜 나고야 (일본 최대급 캠핑·스포츠)","jpName":"Alpen NAGOYA","address":"愛知県名古屋市中区栄3-18-1 ナディアパークB1F-5F","lat":35.1662,"lng":136.9063,"cost":"5,500엔 이상 면세 가능","recommend":"스노우피크, 콜맨, 도드, 노스페이스 캠핑 장비 총집합","youtubeTip":"유튜브 캠핑 성지: 지하 1층부터 5층까지 초대형 규모이며 한국보다 저렴한 캠핑 용품 천국","image":"https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=500&q=80"},{"id":"shop-2","day":"shopping","dayLabel":"쇼핑 · 캠핑·아웃도어","time":"오전 10시 ~ 오후 8시","category":"쇼핑","rating":4.6,"name":"몽벨 나고야 사카에점","jpName":"モンベル 名古屋栄店","address":"愛知県名古屋市中区栄3-15-33 栄ガスビル2F","lat":35.1672,"lng":136.9081,"cost":"한국 대비 약 30~40% 저렴","recommend":"경량 패딩, 우산, 백팩, 캠핑 침낭과 티타늄 컵","youtubeTip":"한국인 필수 쇼핑 코스: 사카에 중심가라 접근성이 최고이며 겨울 경량 패딩과 우산 강력 추천","image":"https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=500&q=80"},{"id":"shop-3","day":"shopping","dayLabel":"쇼핑 · 캠핑·아웃도어","time":"오전 11시 ~ 오후 7시","category":"쇼핑","rating":4.5,"name":"파타고니아 나고야 직영점","jpName":"パタゴニア 名古屋","address":"愛知県名古屋市中区丸の内3-18-22","lat":35.1743,"lng":136.9044,"cost":"엔화 환율 혜택 적용","recommend":"레트로 플리스 자켓, 신칠라, 배기스, 아웃도어 모자","youtubeTip":"사카에에서 걸어갈 수 있으며 일본 직영점 전용 컬러와 넉넉한 사이즈 재고 확인 가능","image":"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80"},{"id":"shop-4","day":"shopping","dayLabel":"쇼핑 · 위스키 전문점","time":"오후 1시 ~ 자정","category":"쇼핑","rating":4.7,"name":"리커 마운틴 나고야 니시키점","jpName":"リカーマウンテン 錦3丁目店","address":"愛知県名古屋市中区錦3-14-21","lat":35.1711,"lng":136.9056,"cost":"면세 가능 (5,500엔 이상)","recommend":"야마자키, 하쿠슈, 히비키, 요이치, 희귀 버번 및 미니어처","youtubeTip":"유튜브 위스키 성지: 사카에 번화가 중심이라 밤늦게까지 열려 있으며 시음용 미니어처 다양","image":"https://images.unsplash.com/photo-1527281400683-1aae777175f8?auto=format&fit=crop&w=500&q=80"},{"id":"shop-5","day":"shopping","dayLabel":"쇼핑 · 위스키·가전","time":"오전 10시 ~ 오후 9시","category":"쇼핑","rating":4.6,"name":"빅카메라 나고야역 서점 주류 코너","jpName":"ビックカメラ 名古屋駅西店 お酒コーナー","address":"愛知県名古屋市中村区椿町6-9","lat":35.1704,"lng":136.8789,"cost":"면세 10% + 주류 할인 쿠폰 적용","recommend":"산토리 가쿠빈, 치타, 닷사이 사케, 인기 위스키 정가 구매","youtubeTip":"나고야역 바로 앞이라 출국 전 들르기 최고이며 정가 판매 위주라 바가지 걱정 없음","image":"https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=500&q=80"},{"id":"shop-6","day":"shopping","dayLabel":"쇼핑 · 유명 브랜드","time":"오전 11시 ~ 오후 9시","category":"쇼핑","rating":4.6,"name":"사카에 라시크와 마쓰자카야 명품 거리","jpName":"ラシック・松坂屋名古屋店","address":"愛知県名古屋市中区栄3-6-1","lat":35.1669,"lng":136.9082,"cost":"면세 및 백화점 게스트 할인 가능","recommend":"노스페이스, 포터, 유나이티드 애로우즈, 샤넬, 루이비통, 에르메스","youtubeTip":"라시크에서 트렌디한 일본 패션과 라이프스타일 브랜드를 보고 마쓰자카야 명품까지 한 번에","image":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=500&q=80"},{"id":"shop-7","day":"shopping","dayLabel":"쇼핑 · 유명 브랜드","time":"오전 10시 ~ 오후 8시","category":"쇼핑","rating":4.6,"name":"제이알 나고야 다카시마야와 게이트타워몰","jpName":"JR名古屋タカシマヤ・ゲートタワーモール","address":"愛知県名古屋市中村区名駅1-1-4","lat":35.1714,"lng":136.8825,"cost":"면세 및 게스트 카드 할인 가능","recommend":"꼼데가르송, 바오바오, 아페쎄, 오니츠카타이거, 유명 화장품","youtubeTip":"나고야역 직결이라 추운 1월에 실내에서 꼼데가르송과 인기 브랜드를 가장 편하게 쇼핑","image":"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=500&q=80"},{"id":"shop-8","day":"shopping","dayLabel":"쇼핑 · 스트리트 패션","time":"오전 11시 ~ 오후 8시","category":"쇼핑","rating":4.5,"name":"사카에 빔즈와 스트리트 패션 거리","jpName":"ビームス 名古屋・栄ファッション通り","address":"愛知県名古屋市中区栄3-29-1 名古屋パルコ南館1F","lat":35.1639,"lng":136.9078,"cost":"면세 가능 (매장별 확인)","recommend":"빔즈, 슈프림, 스투시, 휴먼메이드, 일본 편집숍","youtubeTip":"파르코 주변 골목에 일본 감성 편집숍과 스트리트 유명 브랜드 매장이 촘촘히 모여 있음","image":"https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=500&q=80"},{"id":"shop-9","day":"shopping","dayLabel":"쇼핑 · 대형 돈키호테","time":"오전 10시 ~ 오전 5시","category":"쇼핑","rating":4.5,"name":"돈키호테 나야바시점 (쾌적한 대형 지점)","jpName":"MEGAドン・キホーテUNY 納屋橋店","address":"愛知県名古屋市中区栄1-2-49","lat":35.1684,"lng":136.8935,"cost":"5,500엔 이상 면세 + 쿠폰 할인","recommend":"위스키·사케 코너, 일본 과자, 의약품, 화장품 대량 구매","youtubeTip":"사카에 본점보다 통로가 훨씬 넓고 면세 계산 줄이 짧아 쾌적하게 대량 쇼핑하기 최고","image":"https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=500&q=80"},{"id":"hotel-1","day":"hotel","dayLabel":"추천 숙소 · 가성비 최고","time":"체크인 오후 2시","category":"숙소","rating":4.6,"name":"베셀 호텔 캄파나 나고야","jpName":"ベッセルホテルカンパーナ名古屋","address":"愛知県名古屋市中村区名駅2-30-7","lat":35.1748,"lng":136.8789,"cost":"1박 약 11만~16만 원","recommend":"투숙객 무료 대욕장·사우나, 나고야 명물 조식","youtubeTip":"밤 즐기기: 도보 5분 대형 편의점과 나고야역 심야 라멘집, 저녁 대욕장 후 무료 웰컴 드링크","image":"https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=500&q=80"},{"id":"hotel-2","day":"hotel","dayLabel":"추천 숙소 · 위치·노천탕 최상","time":"체크인 오후 3시","category":"숙소","rating":4.7,"name":"니시테츠 호텔 크룸 나고야","jpName":"西鉄ホテル クルーム 名古屋","address":"愛知県名古屋市中区錦3-4-3","lat":35.1745,"lng":136.9073,"cost":"1박 약 14만~20만 원","recommend":"최상층 노천탕 대욕장, 사카에 중심가 도보 이동","youtubeTip":"밤 즐기기: 바로 앞 미라이타워 야경 산책, 24시간 돈키호테 심야 쇼핑, 닭날개 포장 후 노천탕","image":"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=500&q=80"},{"id":"oden-1","day":"oden","dayLabel":"로컬 오뎅바 · 1949년 창업","time":"평일 17:00 ~ 22:00","category":"주점","rating":4.5,"name":"시마쇼 (미소오뎅 원조 노포)","jpName":"島正","address":"愛知県名古屋市中区栄2-1-19","lat":35.16729,"lng":136.89868,"cost":"도테야키 모둠 1,450엔 · 자릿세 440엔 · 1인 3,000~4,000엔","recommend":"도테야키(미소오뎅) 모둠 — 대근·계란·규스지·두부·곤약·토란 6종 + 병맥주","youtubeTip":"1949년 창업, 미소오뎅(도테야키)의 기준점. 사흘 이상 묵혀 밴 대근이 시그니처. 1층 카운터는 예약 불가라 오픈런 필수. ★1/16(토)·1/17(일)·공휴일은 휴무 — 이번 여행은 1/14(목)·1/15(금) 저녁에만 가능!","sources":[{"label":"공식","url":"https://shimasho.biz/","type":"of"},{"label":"미소오뎅 5선","url":"https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/","type":""},{"label":"오뎅 15선","url":"https://nagoya-meshi.com/recommend/izakaya/matome-oden","type":""}],"image":"https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=500&q=80"},{"id":"oden-2","day":"oden","dayLabel":"로컬 오뎅바 · 주말 낮부터","time":"12:00 ~ 23:00 (금·토 ~24:00)","category":"주점","rating":4.1,"name":"오뎅야 타케시 사카에점","jpName":"おでん屋たけし 名古屋栄店","address":"愛知県名古屋市中区栄3-13-8 KUBO-BLDG 1F","lat":35.16669,"lng":136.90565,"cost":"대근 286엔 · 계란 220엔 · 1인 3,000~4,000엔","recommend":"아고다시(날치 다시) 오뎅 대근·계란에 일본주 한 잔","youtubeTip":"큰 등불이 표지. 낮 12시부터 열어서 3일차(1/16 토) 쇼핑 사이 낮술로 최적. 사카에역 7번 출구 도보 7분. 인기 시간대는 대기 있음.","sources":[{"label":"공식","url":"https://alwayssaisei.co.jp/oden/","type":"of"},{"label":"오뎅 15선","url":"https://nagoya-meshi.com/recommend/izakaya/matome-oden","type":""}],"image":"https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=500&q=80"},{"id":"oden-3","day":"oden","dayLabel":"로컬 오뎅바 · 미소×와인","time":"평일 16:00~23:00 / 토·일·공휴일 13:00~23:00","category":"주점","rating":4.3,"name":"오뎅&와인 카모시야","jpName":"おでん＆ワイン カモシヤ","address":"愛知県名古屋市中区錦3-16-8 森万ビル1F","lat":35.17077,"lng":136.90776,"cost":"대근 308엔 · 1인 3,000~6,000엔","recommend":"나카모 적미소 + 시지미·소고기 혼합 다시 오뎅, 잔술 와인 페어링","youtubeTip":"소믈리에 출신 오너가 와인에 맞춰 미소 단맛을 줄인 스타일. 사카에역 3번 출구 3분. 토·일은 13시부터라 4일차(1/17) 점심 전에도 가능.","sources":[{"label":"공식","url":"https://www.kamoshiya.jp/","type":"of"},{"label":"오뎅 15선","url":"https://nagoya-meshi.com/recommend/izakaya/matome-oden","type":""}],"image":"https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=500&q=80"},{"id":"oden-4","day":"oden","dayLabel":"로컬 오뎅바 · 나고야역 직결","time":"11:00 ~ 22:00 (매일)","category":"주점","rating":4.2,"name":"야마토라 (역 직결 미소오뎅)","jpName":"山虎","address":"愛知県名古屋市中村区名駅3-28-12 大名古屋ビルヂング3F","lat":35.17171,"lng":136.88443,"cost":"오뎅 4종 모둠 1,000엔~ · 평일 런치 미소오뎅 정식 1,200엔","recommend":"규스지 다시를 이어 끓인 미소오뎅 + 나고야메시 사이드","youtubeTip":"나고야역과 바로 연결돼 비 오는 날·짐 많은 날 최고. 11시부터 영업해 4일차 출국 전 점심 오뎅으로 딱. 토·일은 통영업(11:00~22:00).","sources":[{"label":"미소오뎅 5선","url":"https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/","type":""}],"image":"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=500&q=80"},{"id":"oden-5","day":"oden","dayLabel":"로컬 오뎅바 · 서서 먹기","time":"평일 11:30~14:00 / 17:00~23:00 · 토 16:00~23:00 · 일 16:00~22:00","category":"주점","rating":4.2,"name":"사카바 오린 후시미점","jpName":"酒場 おりん 伏見店","address":"愛知県名古屋市中区栄1-5-21 ダイワロイネットホテル名古屋伏見 1F","lat":35.1677,"lng":136.89644,"cost":"스탠딩 한정 '오린 세트' 1,000엔 · 1인 1,000~2,000엔","recommend":"대근+붉은 생강 튀김 오뎅에 토로로 다시마를 올린 오린 세트","youtubeTip":"입구 오른쪽이 서서 먹는 스탠딩 자리 — 세트는 여기서만 주문됩니다. 후시미역 6번 출구 2분, 1일차 사카에 동선에서 한 정거장.","sources":[{"label":"오뎅 15선","url":"https://nagoya-meshi.com/recommend/izakaya/matome-oden","type":""}],"image":"https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=80"},{"id":"oden-6","day":"oden","dayLabel":"로컬 오뎅바 · 심야","time":"월~목 17:00~24:00 · 금·토 17:00~25:00 · 일 17:00~23:00","category":"주점","rating":4.1,"name":"가나야마 오뎅 쿠시아게 데에몬","jpName":"金山おでん 串揚げ でーもん","address":"愛知県名古屋市熱田区金山町1-2-13","lat":35.14186,"lng":136.90213,"cost":"1인 3,000~4,000엔 (음료 포함 코스 4,000엔~)","recommend":"바지락 다시 오뎅과 미소 오뎅 두 가지 + 쿠시아게","youtubeTip":"가나야마역 1분, 새벽까지. 3일차 아쓰타 신궁·도쿠가와엔 동선 뒤 저녁으로 붙이기 좋습니다(1/16 토요일은 25시까지).","sources":[{"label":"미소오뎅 5선","url":"https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/","type":""}],"image":"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=80"},{"id":"oden-7","day":"oden","dayLabel":"로컬 오뎅바 · 카운터 16석","time":"16:30 ~ 23:00 (L.O 22:00)","category":"주점","rating":4.0,"name":"쿠시카츠 러블리","jpName":"串かつラブリー","address":"愛知県名古屋市東区東桜1-9-1","lat":35.17279,"lng":136.91042,"cost":"쿠시카츠 1개 170엔대 · 1인 3,000엔 안팎","recommend":"미소오뎅 + 미소 쿠시카츠(튀김을 미소 냄비에 담근 스타일)","youtubeTip":"예약 불가·현금 위주 동네 가게. 사카에역 3분. 줄이 길면 오뎅야 타케시로 2차 이동하면 됩니다.","sources":[{"label":"미소오뎅 5선","url":"https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/","type":""}],"image":"https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80"},{"id":"oden-8","day":"oden","dayLabel":"로컬 오뎅바 · 오스 상점가","time":"11:00 ~ 21:00 (매일)","category":"주점","rating":4.0,"name":"옛날 야바톤 오스 (미소오뎅 이자카야)","jpName":"昔の矢場とん 大須","address":"愛知県名古屋市中区大須2-21-32","lat":35.15953,"lng":136.89986,"cost":"안주 세트 1,200~2,000엔 · 쿠시카츠 1개 170엔","recommend":"미소오뎅 3종 모둠 + 미소 쿠시카츠 + 생맥주","youtubeTip":"야바톤이 내는 낮술집. 오스 관음·상점가 바로 옆이라 1일차 오스 산책 중 들르기 좋고, 주말에도 매일 영업합니다.","sources":[{"label":"가게 정보","url":"https://www.hotpepper.jp/strJ001260432/","type":""}],"image":"https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=500&q=80"},{"id":"new-1","day":"1","dayLabel":"1일차 · 1월 14일","time":"도착 후 바로","category":"음식","rating":4.3,"name":"나고야 우마이몬도리 (역 구내 먹거리 거리)","jpName":"名古屋うまいもん通り","address":"愛知県名古屋市中村区名駅1-1-4 JR名古屋駅構内","lat":35.17099,"lng":136.88292,"cost":"1인 1,000~4,500엔","recommend":"미센 타이완 라멘 · 야바톤 미소카츠 · 마루야 히츠마부시 · 에키카마 키시멘","youtubeTip":"짐 맡기고 첫 끼를 여기서 해결. 17개 점포가 한자리에 있어 취향이 갈려도 OK. 에스카 지하상가도 바로 연결.","sources":[{"label":"나고야메시 가이드","url":"https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/","type":""}],"image":"https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=500&q=80"},{"id":"new-2","day":"3","dayLabel":"3일차 · 1월 16일","time":"오전 11시 30분 ~","category":"음식","rating":4.6,"name":"아쓰타 호라이켄 신궁점 (1873년 원조)","jpName":"あつた蓬莱軒 神宮店","address":"愛知県名古屋市熱田区神宮2-10-26","lat":35.12235,"lng":136.90852,"cost":"히츠마부시 4,000~5,000엔대","recommend":"원조 히츠마부시 — 그대로 / 양념 / 오차즈케 3단계","youtubeTip":"아쓰타 신궁 도보 3분. 신궁점은 화요일·2·4번째 월요일 휴무라 1/16(토)은 영업. 본점(수요일 휴무)보다 대기가 짧은 편. 좌석 예약 불가.","sources":[{"label":"공식","url":"https://www.houraiken.com/","type":"of"},{"label":"나고야메시 가이드","url":"https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/","type":""}],"image":"https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80"},{"id":"new-3","day":"extra","dayLabel":"별도 추천 주점","time":"17:00 ~ 24:00 (L.O 23:00)","category":"주점","rating":4.4,"name":"테바사키 무쓰미 본점","jpName":"手羽先むつみ 本店","address":"愛知県名古屋市中区栄3-8-125","lat":35.16724,"lng":136.90509,"cost":"1인 2,000~3,000엔 + 자릿세 250엔","recommend":"소금·간장 담백한 테바사키와 생맥주","youtubeTip":"야마짱(후추)·후라이보(간장 원조)와 또 다른 담백 계열. 현지 단골이 많은 사카에 노포로, 1/15(금) 저녁 후보.","sources":[{"label":"상세 정리","url":"https://notetrip.tistory.com/entry/nagoya-restaurants","type":""}],"image":"https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=500&q=80"},{"id":"new-4","day":"shopping","dayLabel":"쇼핑 · 오스 상점가","time":"10:00 ~ 19:00 전후","category":"쇼핑","rating":4.3,"name":"오스 우이로 본점 (막대 우이로)","jpName":"大須ういろ 本店","address":"愛知県名古屋市中区大須2-18-42","lat":35.15899,"lng":136.90042,"cost":"우이로바 5본 864엔 · 우이로 모나카 3개 864엔","recommend":"아이스크림처럼 막대에 꽂힌 '우이로바'와 먹을 때 조립하는 우이로 모나카","youtubeTip":"1947년 오스 관음 문전에서 시작한 우이로 전문점. 사진 잘 나오고 가벼워서 가벼운 선물용으로 최고. 냉장고에 넣지 마세요.","sources":[{"label":"나고야 관광 공식","url":"https://www.nagoya-info.jp/ko/souvenir/detail/35","type":"of"},{"label":"기념품 랭킹","url":"https://mano-blog.com/nagoya-souvenir-list/","type":""}],"image":"https://images.unsplash.com/photo-1554797589-7241bb691973?auto=format&fit=crop&w=500&q=80"},{"id":"new-5","day":"shopping","dayLabel":"쇼핑 · 나고야역","time":"10:00 ~ 20:00 (PLUSTA 6:15~22:00)","category":"쇼핑","rating":4.4,"name":"나고야역 기념품 성지 (타카시마야 B1 명과백선)","jpName":"JR名古屋タカシマヤ B1 銘菓百選・PLUSTA","address":"愛知県名古屋市中村区名駅1-1-4","lat":35.17075,"lng":136.88342,"cost":"유카리 8매 691엔 · 우이로 한입 5개 518엔~","recommend":"유카리·시루코산도·오구라토스트 랑그도샤·피요린을 한 번에","youtubeTip":"마지막 날 오전에 여유 있게 고르는 코스. 오후 4시 이후엔 줄이 길어집니다. 생과자는 당일, 유카리는 미리 사도 OK.","sources":[{"label":"기념품 랭킹","url":"https://mano-blog.com/nagoya-souvenir-list/","type":""},{"label":"역 매장 안내","url":"https://centralnagoya.site/ko/column/nagoya-station-souvenirs-where-to-buy/","type":""}],"image":"https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=500&q=80"}];
+    const CHECKLIST = [{"id":"donki-1","cat":"돈키호테","name":"오리히로 곤약젤리","jp":"オリヒロ 蒟蒻ゼリー","price":"24개입 약 259엔","note":"쫀득한 식감, 냉장고에 넣어 두면 여행 중 간식. 통관이 신경 쓰이면 컵형보다 튜브·파우치형으로.","src":[["직접 먹어본 BEST10","https://m.blog.naver.com/duckee22/224412785152",""],["오키TV 쇼핑 30","https://www.youtube.com/watch?v=gjzivyuQYSc","yt"]]},{"id":"donki-2","cat":"돈키호테","name":"부르봉 알포트 초콜릿","jp":"ブルボン アルフォート","price":"170~185엔","note":"사무실 나눠주기 1순위. 낱개 포장이라 가방에서 안 부서집니다.","src":[["직접 먹어본 BEST10","https://m.blog.naver.com/duckee22/224412785152",""],["간식·약장 20선","https://www.youtube.com/watch?v=CovgFLSy7SY","yt"]]},{"id":"donki-3","cat":"돈키호테","name":"표고버섯 스낵","jp":"しいたけスナック","price":"110g 약 647엔","note":"유튜브에서 소개된 뒤 품절 대란. 짭짤·바삭해서 맥주 안주로 최고, 가격값 합니다.","src":[["직접 먹어본 BEST10","https://m.blog.naver.com/duckee22/224412785152",""],["오키TV 쇼핑 30","https://www.youtube.com/watch?v=gjzivyuQYSc","yt"]]},{"id":"donki-4","cat":"돈키호테","name":"카무카무 레몬 캔디","jp":"カムカム レモン","price":"소용량 100엔대","note":"신맛이 확실하고 살짝 씹히는 식감. 신맛 좋아하면 여러 개 사세요.","src":[["직접 먹어본 BEST10","https://m.blog.naver.com/duckee22/224412785152",""]]},{"id":"donki-5","cat":"돈키호테","name":"메이지 죽순·버섯 초코","jp":"明治 たけのこの里・きのこの山","price":"200엔대","note":"초코송이 원조. 말차맛이 특히 인기. 봉지형이 나눠주기 편합니다.","src":[["직접 먹어본 BEST10","https://m.blog.naver.com/duckee22/224412785152",""]]},{"id":"donki-6","cat":"돈키호테","name":"일본 한정 킷캣 (말차·딸기)","jp":"キットカット 抹茶","price":"300엔 안팎","note":"드럭스토어가 돈키보다 싼 경우가 많아요. 말차·스트로베리치즈케이크 추천.","src":[["드럭스토어 10선","https://www.youtube.com/watch?v=fcYl4xnztD8","yt"],["간식·약장 20선","https://www.youtube.com/watch?v=CovgFLSy7SY","yt"]]},{"id":"donki-7","cat":"돈키호테","name":"타마고니 카케루 오쇼유 (계란간장)","jp":"卵にかけるおしょうゆ","price":"599엔","note":"밥 위에 날계란 + 한 스푼이면 아침 해결. 숙소 조식용으로 좋습니다.","src":[["직접 먹어본 BEST10","https://m.blog.naver.com/duckee22/224412785152",""],["사유리 돈키 30종","https://www.youtube.com/watch?v=fRY5dMlPKyM","yt"]]},{"id":"donki-8","cat":"돈키호테","name":"산토리 각쿠빈 (하이볼용)","jp":"サントリー 角瓶","price":"700ml 1,500엔 안팎","note":"이자카야 하이볼 맛을 숙소에서. 술은 기내 반입 1L·위탁 규정을 꼭 확인하세요.","src":[["전소미 돈키 전문가","https://www.youtube.com/watch?v=32hTUl84AGo","yt"],["오키TV 쇼핑 30","https://www.youtube.com/watch?v=gjzivyuQYSc","yt"]]},{"id":"drug-1","cat":"드럭스토어","name":"센카 퍼펙트휩","jp":"専科 パーフェクトホイップ","price":"약 500엔","note":"일본 세안제 스테디셀러. 가볍고 싸서 여러 개 사도 부담 없음.","src":[["현지인 드럭스토어 완결판","https://www.youtube.com/watch?v=H6-mnFOKeeA","yt"],["드럭스토어 10선","https://www.youtube.com/watch?v=fcYl4xnztD8","yt"]]},{"id":"drug-2","cat":"드럭스토어","name":"로토 안약 (비타민·쿨링)","jp":"ロート ビタミン","price":"약 1,000엔","note":"여행 중 피로한 눈에. 쿨링감이 강하니 처음엔 한 방울부터.","src":[["드럭스토어 10선","https://www.youtube.com/watch?v=fcYl4xnztD8","yt"],["공식","https://www.rohto.co.jp/","of"]]},{"id":"drug-3","cat":"드럭스토어","name":"하다라보 고쿠쥰 로션","jp":"肌ラボ 極潤","price":"1,000엔대","note":"1월 나고야는 건조합니다. 숙소에서 바로 쓰는 보습 로션.","src":[["드럭스토어 10선","https://www.youtube.com/watch?v=fcYl4xnztD8","yt"]]},{"id":"drug-4","cat":"드럭스토어","name":"멘소레담 립밤","jp":"メンソレータム リップ","price":"약 100엔","note":"입술 트는 겨울 여행 필수. 편의점에도 있어서 급하면 바로.","src":[["현지인 드럭스토어 완결판","https://www.youtube.com/watch?v=H6-mnFOKeeA","yt"],["드럭스토어 10선","https://www.youtube.com/watch?v=fcYl4xnztD8","yt"]]},{"id":"drug-5","cat":"드럭스토어","name":"휴족시간 (발 시트)","jp":"休足時間","price":"700~800엔","note":"하루 2만 보 걷는 날 밤에 붙이고 자면 다음 날이 다릅니다. 여행 중 사용템.","src":[["간식·약장 20선","https://www.youtube.com/watch?v=CovgFLSy7SY","yt"]]},{"id":"drug-6","cat":"드럭스토어","name":"살롱파스 (동전파스)","jp":"サロンパス","price":"80매 798엔","note":"어깨·허리 결림에. 80매 대용량이 가성비 최고.","src":[["드럭스토어 10선","https://www.youtube.com/watch?v=fcYl4xnztD8","yt"],["공식","https://www.hisamitsu.co.jp/","of"]]},{"id":"drug-7","cat":"드럭스토어","name":"비오레 UV 아쿠아리치","jp":"ビオレUV アクアリッチ","price":"약 700엔","note":"겨울 자외선+건조 대비. 끈적임이 적어 남녀 모두 무난.","src":[["드럭스토어 10선","https://www.youtube.com/watch?v=fcYl4xnztD8","yt"],["공식","https://www.biore.com/","of"]]},{"id":"drug-8","cat":"드럭스토어","name":"용각산 목캔디","jp":"龍角散ののど飴","price":"약 300엔","note":"건조한 비행기·숙소에서 목 보호. 약한 허브맛이라 부담 없음.","src":[["드럭스토어 10선","https://www.youtube.com/watch?v=fcYl4xnztD8","yt"],["공식","https://www.ryukakusan.co.jp/","of"]]},{"id":"drug-9","cat":"드럭스토어","name":"오타이산 (위장약)","jp":"太田胃散","price":"1,000엔대","note":"기름진 미소카츠·오뎅 뒤 과식 대비. 의약품이라 복용 중인 약이 있으면 약사와 상의.","src":[["간식·약장 20선","https://www.youtube.com/watch?v=CovgFLSy7SY","yt"]]},{"id":"cv-1","cat":"편의점","name":"세븐일레븐 오요 브륄레","jp":"セブン オヨブリュレ","price":"300엔 안팎","note":"숟가락으로 톡 깨 먹는 재미. 편의점 디저트 중 최상위 평가.","src":[["편의점 간식 3일 후기","https://www.youtube.com/watch?v=GL8CKBCnOMM","yt"]]},{"id":"cv-2","cat":"편의점","name":"패밀리마트 치킨 (파미치키)","jp":"ファミチキ","price":"240엔 안팎","note":"바삭하고 기름진 맛. 숙소 맥주 안주로 정답.","src":[["FamilyMart 가이드","https://www.youtube.com/watch?v=eKmbNclxhag","yt"]]},{"id":"cv-3","cat":"편의점","name":"패밀리마트 양말","jp":"ファミマ 靴下","price":"300~500엔","note":"관광객 사이에서 기념품으로 뜬 아이템. 가볍고 실제로 씁니다.","src":[["FamilyMart 가이드","https://www.youtube.com/watch?v=eKmbNclxhag","yt"]]},{"id":"cv-4","cat":"편의점","name":"세븐 PB 코스메 (트웨인)","jp":"セブン トゥエイン","price":"8,000~10,000원대","note":"일본 편의점 한정 팔레트·틴트. 가볍고 귀여운 기념품.","src":[["뷰티유튜버 드럭스토어 하울","https://www.youtube.com/watch?v=VOKnMsQ7Eps","yt"]]},{"id":"cv-5","cat":"편의점","name":"편의점 오뎅 (겨울 한정)","jp":"コンビニおでん","price":"개당 80~150엔","note":"1월엔 미소다레를 같이 줍니다. 숙소 야식으로 최고 가성비.","src":[["오뎅 15선","https://nagoya-meshi.com/recommend/izakaya/matome-oden",""]]},{"id":"cv-6","cat":"편의점","name":"편의점 푸딩·카라멜 디저트","jp":"プリン","price":"200~300엔","note":"고소한 커스터드 계열이 강세. 아침 디저트로 하나씩.","src":[["편의점 간식 3일 후기","https://www.youtube.com/watch?v=GL8CKBCnOmm","yt"],["야구선수 편의점 10","https://www.youtube.com/watch?v=YBFAeIlFTX8","yt"]]},{"id":"nag-1","cat":"나고야 한정","name":"반카쿠 유카리 (새우 센베이)","jp":"坂角総本舗 ゆかり","price":"8매 691엔 / 황금통 10매 918엔","note":"나고야역 판매 1위. 단 것을 싫어하는 분께 가장 안전한 선물.","src":[["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""],["나고야 한정 14선","https://nhtgourmet.com/nagoya-exclusive-souvenirs-top-14/",""]]},{"id":"nag-2","cat":"나고야 한정","name":"아오야기 우이로 한입","jp":"青柳ういろう ひとくち","price":"5개 518엔 / 10개 1,080엔","note":"쫀득한 쌀가루 과자. 5가지 맛, 유통기한 20일.","src":[["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""],["공식","https://www.aoyagiuirou.co.jp/","of"]]},{"id":"nag-3","cat":"나고야 한정","name":"생 시루코산도","jp":"松永製菓 生しるこサンド","price":"5개입 1,188엔","note":"팥+버터 비스킷의 고급형. 나고야 사람들의 소울과자.","src":[["한정 기념품 14선","https://nhtgourmet.com/nagoya-exclusive-souvenirs-top-14/",""],["공식","https://www.matsunaga-seika.co.jp/","of"]]},{"id":"nag-4","cat":"나고야 한정","name":"오구라토스트 랑그도샤","jp":"東海寿 小倉トーストラングドシャ","price":"10매 1,240엔","note":"식빵 모양 쿠키에 팥 초콜릿. 나고야역 판매 3위.","src":[["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""],["한정 기념품 14선","https://nhtgourmet.com/nagoya-exclusive-souvenirs-top-14/",""]]},{"id":"nag-5","cat":"나고야 한정","name":"피요린 (병아리 푸딩)","jp":"ぴよりん","price":"1개 500엔 안팎 · 당일 소비","note":"나고야역 명물. 오전에 나오면 오픈런, 오후엔 매진 잦음.","src":[["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""],["JR도카이 기념품 25","https://travel.jr-central.co.jp/plan/area/nagoya/omiyage/",""]]},{"id":"nag-6","cat":"나고야 한정","name":"카에루 만주 (개구리 만주)","jp":"青柳総本家 カエルまんじゅう","price":"6개 945엔","note":"\"무사히 돌아오라(無事カエル)\" 뜻의 개구리 만주. 유통기한 30일.","src":[["필수 쇼핑 18선","https://japaholic.kr/nagoya-must-buy-souvenirs-18-selection/",""],["JR도카이 기념품 25","https://travel.jr-central.co.jp/plan/area/nagoya/omiyage/",""]]},{"id":"nag-7","cat":"나고야 한정","name":"나고야 프린 (나고야코친 푸딩)","jp":"名古屋プリン","price":"개당 400엔대","note":"나고야코친 달걀을 듬뿍 쓴 푸딩. 한정 판매처가 있어 미리 확인.","src":[["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""],["선물 랭킹 2026","https://nlab.itmedia.co.jp/research/articles/3974181/",""]]},{"id":"nag-8","cat":"나고야 한정","name":"나고야 한정 자가리코 (테바사키맛)","jp":"じゃがりこ 手羽先味","price":"160g 1,080엔","note":"금샤치 패키지. 후추가 강해 맥주 안주로 딱.","src":[["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""],["JR도카이 기념품 25","https://travel.jr-central.co.jp/plan/area/nagoya/omiyage/",""]]},{"id":"eat-1","cat":"먹거리","name":"히츠마부시","jp":"ひつまぶし","price":"4,000~5,000엔대","note":"①그대로 ②양념 ③오차즈케 3단계. 원조는 1873년 아쓰타 호라이켄.","src":[["공식","https://www.houraiken.com/","of"],["어디서 먹을까","https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/",""]]},{"id":"eat-2","cat":"먹거리","name":"미소카츠","jp":"みそかつ","price":"1,500~2,000엔","note":"야바톤(1947)이 대표. '와라지'는 접시를 덮는 크기라 둘이 나눠 먹기.","src":[["공식","https://www.yabaton.com/","of"],["나고야메시 가이드","https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/",""]]},{"id":"eat-3","cat":"먹거리","name":"테바사키 (닭날개 튀김)","jp":"手羽先唐揚げ","price":"5개 500~700엔","note":"야마짱은 후추 강함, 후라이보는 간장 원조. 취향 비교 재미.","src":[["공식(야마짱)","https://www.yamachan.co.jp/","of"],["공식(후라이보)","https://furaibou.com/","of"]]},{"id":"eat-4","cat":"먹거리","name":"미소니코미 우동","jp":"味噌煮込みうどん","price":"1,600엔 안팎","note":"뚝배기 뚜껑에 덜어 식혀 먹는 게 현지 방식. 면이 단단한 게 정상.","src":[["공식(야마모토야)","https://www.yamamoto-ya.co.jp/","of"],["나고야메시 가이드","https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/",""]]},{"id":"eat-5","cat":"먹거리","name":"키시멘","jp":"きしめん","price":"850엔 안팎","note":"납작 면. 아쓰타 신궁 경내 미야키시멘에서 겨울 야외 테이블이 정취.","src":[["공식(미야키시멘)","https://miyakishimen.co.jp/","of"],["나고야메시 가이드","https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/",""]]},{"id":"eat-6","cat":"먹거리","name":"오구라토스트 · 모닝세트","jp":"小倉トースト・モーニング","price":"600~1,100엔","note":"11시 전 음료 한 잔이면 토스트가 따라옵니다(코메다 등). 나고야 아침 문화.","src":[["공식(코메다)","https://www.komeda.co.jp/","of"],["토모토모 나고야 모닝","https://www.youtube.com/watch?v=UFvM6ehbXV8","yt"]]},{"id":"eat-7","cat":"먹거리","name":"타이완 라멘 (미센)","jp":"台湾ラーメン","price":"1,000엔 안팎","note":"얼큰 마늘 라멘. 덜 맵게 주문 가능. 해장용으로도 인기.","src":[["어디서 먹을까","https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/",""],["IVE 레이 나고야","https://www.youtube.com/watch?v=EkPheMm6g-E","yt"]]},{"id":"eat-8","cat":"먹거리","name":"텐무스 (새우튀김 주먹밥)","jp":"天むす","price":"700~900엔","note":"이동 중 반 끼로 좋은 크기. 포장 가능한 집이 많습니다.","src":[["나고야메시 가이드","https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/",""]]},{"id":"eat-9","cat":"먹거리","name":"미소오뎅 · 도테야키","jp":"味噌おでん・どて焼き","price":"모둠 1,320~1,450엔","note":"1월 나고야의 저녁 필수. 시마쇼·카모시야·타케시는 아래 '로컬 오뎅바' 탭 참고.","src":[["미소오뎅 5선","https://nagoyajin.nagoya/nagoya-miso-oden-meiten-2026/",""],["공식(시마쇼)","https://shimasho.biz/","of"]]},{"id":"eat-10","cat":"먹거리","name":"오스 상점가 길거리 간식","jp":"大須食べ歩き","price":"300~800엔","note":"타코야키·미타라시 당고·와라비모찌. 1일차 오스 산책과 함께.","src":[["IVE 레이 나고야","https://www.youtube.com/watch?v=EkPheMm6g-E","yt"],["끼리 오스상점가","https://www.youtube.com/watch?v=BLjtq0Jk0lU","yt"]]},{"id":"eat-11","cat":"먹거리","name":"콤팔 에비후라이 샌드위치","jp":"コンパル エビフライサンド","price":"1,200엔 안팎","note":"나고야 찻집 명물. 두툼한 새우튀김+양배추+소스의 조합.","src":[["어디서 먹을까","https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/",""]]},{"id":"eat-12","cat":"먹거리","name":"나고야코친 오야코동","jp":"名古屋コーチン 親子丼","price":"1,800엔 안팎","note":"쫄깃한 토종닭. 에스카·역 구내에서도 맛볼 수 있습니다.","src":[["나고야메시 가이드","https://centralnagoya.site/ko/column/nagoya-food-guide-where-to-eat/",""]]},{"id":"gift-1","cat":"기념품","name":"츠케테미소 카케테미소","jp":"つけてみそかけてみそ","price":"400g · 200엔대","note":"나카모의 미소 소스. 집에서 미소카츠·오뎅에 뿌리면 나고야 맛 재현.","src":[["공식","https://www.nakamo.co.jp/","of"],["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""]]},{"id":"gift-2","cat":"기념품","name":"반생 키시멘 · 미소니코미 우동","jp":"半生きしめん / 半生煮込みうどん","price":"1,134~1,404엔","note":"무겁지 않은 면 선물. 자취하는 친구에게 가장 실용적.","src":[["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""]]},{"id":"gift-3","cat":"기념품","name":"야마짱 환상의 테바사키 (포장)","jp":"世界の山ちゃん 幻の手羽先","price":"5본 583엔","note":"신칸센 안주로 최고. 냄새 강하니 밀봉 잘 해서.","src":[["공식","https://www.yamachan.co.jp/","of"],["필수 쇼핑 18선","https://japaholic.kr/nagoya-must-buy-souvenirs-18-selection/",""]]},{"id":"gift-4","cat":"기념품","name":"오스 우이로바 (막대 우이로)","jp":"大須ういろ ウイロバー","price":"5본 864엔","note":"아이스크림 막대처럼 생긴 우이로. 사진 잘 나오고 가볍습니다.","src":[["나고야 관광 공식","https://www.nagoya-info.jp/ko/souvenir/detail/35","of"],["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""]]},{"id":"gift-5","cat":"기념품","name":"나고야역 기념품 3대장 세트","jp":"ゆかり・赤福・小倉トーストラングドシャ","price":"각 691~1,240엔","note":"나고야역 판매 1~3위 조합. 실패 없는 회사 선물 세트.","src":[["기념품 랭킹","https://mano-blog.com/nagoya-souvenir-list/",""],["역 매장 안내","https://centralnagoya.site/ko/column/nagoya-station-souvenirs-where-to-buy/",""]]}];
+    const PHRASES = [{"group":"오뎅바·이자카야","jp":"おでん・居酒屋","items":[["すみません、二人です。","스미마센, 후타리데스","저기요, 두 명이에요."],["カウンター、空いていますか？","카운타-, 아이테이마스카?","카운터 자리 있나요?"],["おでんの盛り合わせをください。","오뎅노 모리아와세오 쿠다사이","오뎅 모둠 주세요."],["大根と玉子と牛すじ、お願いします。","다이콘토 타마고토 규-스지, 오네가이시마스","대근·계란·소고기곱창 오뎅 주세요."],["これは何ですか？","코레와 난데스카?","이거 뭐예요?"],["味噌おでんですか、だしおでんですか？","미소오뎅데스카, 다시오뎅데스카?","미소 오뎅인가요, 다시 오뎅인가요?"],["生ビールを二つ、お願いします。","나마비루오 후타츠, 오네가이시마스","생맥주 두 잔 주세요."],["日本酒のおすすめは何ですか？","니혼슈노 오스스메와 난데스카?","사케 추천은 뭐예요?"],["熱燗でお願いします。","아츠칸데 오네가이시마스","따뜻하게 데워 주세요."],["お通しは何ですか？","오토-시와 난데스카?","기본 안주(자릿세)는 뭐예요?"],["これ、おかわりください。","코레, 오카와리 쿠다사이","이거 하나 더 주세요."],["お会計、別々でお願いします。","오카이케이, 베츠베츠데 오네가이시마스","계산은 따로 해주세요."]]},{"group":"식당·웨이팅·결제","jp":"食事・支払い","items":[["予約はできますか？","요야쿠와 데키마스카?","예약 되나요?"],["何分くらい待ちますか？","난푼쿠라이 마치마스카?","몇 분 정도 기다려요?"],["韓国語のメニューはありますか？","칸코쿠고노 메뉴-와 아리마스카?","한국어 메뉴판 있나요?"],["これ、ください。","코레, 쿠다사이","이거 주세요. (메뉴를 가리키며)"],["おすすめは何ですか？","오스스메와 난데스카?","추천 메뉴가 뭐예요?"],["辛くしないでください。","카라쿠 시나이데 쿠다사이","맵지 않게 해주세요."],["パクチー抜きでお願いします。","파쿠치- 누키데 오네가이시마스","고수 빼주세요."],["アレルギーがあります。","아레루기-가 아리마스","알레르기가 있어요."],["日本語が話せません。","니혼고가 하나세마센","일본어 못 해요."],["現金だけですか？","겐킨다케데스카?","현금만 되나요?"],["カードは使えますか？","카-도와 츠카에마스카?","카드 되나요?"],["お会計、お願いします。","오카이케이, 오네가이시마스","계산해 주세요."],["おいしかったです！","오이시캇타데스","맛있었어요!"]]},{"group":"쇼핑·면세","jp":"買物・免税","items":[["免税できますか？","멘제이 데키마스카?","면세 되나요?"],["パスポートは必要ですか？","파스포-토와 히츠요-데스카?","여권 필요해요?"],["これ、在庫ありますか？","코레, 자이코 아리마스카?","이거 재고 있나요?"],["違う色はありますか？","치가우 이로와 아리마스카?","다른 색 있나요?"],["サイズはこれで合っていますか？","사이즈와 코레데 앗테이마스카?","사이즈 이게 맞나요?"],["試着してもいいですか？","시챠쿠 시테모 이-데스카?","입어봐도 되나요?"],["これはいくらですか？","코레와 이쿠라데스카?","이거 얼마예요?"],["袋をください。","후쿠로오 쿠다사이","봉투 주세요."],["別々に包んでください。","베츠베츠니 츠츤데 쿠다사이","따로 포장해 주세요."],["クレジットカードで払えますか？","쿠렛지트카-도데 하라에마스카?","카드로 계산 되나요?"],["お土産におすすめはどれですか？","오미야게니 오스스메와 도레데스카?","선물로 뭐가 좋아요?"]]},{"group":"교통·길찾기","jp":"交通・道案内","items":[["名古屋駅までどう行けばいいですか？","나고야에키마데 도- 이케바 이-데스카?","나고야역까지 어떻게 가요?"],["この電車、名古屋駅に行きますか？","코노 덴샤, 나고야에키니 이키마스카?","이 열차 나고야역 가나요?"],["何番線ですか？","난반센데스카?","몇 번 승강장이에요?"],["切符はどこで買えますか？","깃푸와 도코데 카에마스카?","표는 어디서 사요?"],["一日乗車券はありますか？","이치니치-조샤켄와 아리마스카?","1일 승차권 있나요?"],["ここまで歩いて何分ですか？","코코마데 아루이테 난푼데스카?","여기까지 걸어서 몇 분이에요?"],["出口はどちらですか？","데구치와 도치라데스카?","출구는 어느 쪽이에요?"],["乗り換えは必要ですか？","노리카에와 히츠요-데스카?","환승해야 하나요?"],["タクシーを呼んでもらえますか？","타쿠시-오 욘데 모라에마스카?","택시 좀 불러 주시겠어요?"],["写真を撮ってもらえますか？","샤신오 톳테 모라에마스카?","사진 좀 찍어 주시겠어요?"]]},{"group":"숙소","jp":"宿泊","items":[["チェックイン、お願いします。","체쿠인, 오네가이시마스","체크인 할게요."],["荷物を預かってもらえますか？","니모츠오 아즈캇테 모라에마스카?","짐 맡아 주실 수 있나요?"],["Wi-Fiのパスワードは何ですか？","와이파이노 파스와-도와 난데스카?","와이파이 비밀번호 뭐예요?"],["大浴場は何時までですか？","다이요쿠조-와 난지마데데스카?","대욕장 몇 시까지예요?"],["タオルをもう一枚ください。","타오루오 모- 이치마이 쿠다사이","수건 한 장 더 주세요."],["チェックアウトは何時ですか？","체쿠아우토와 난지데스카?","체크아웃 몇 시예요?"],["荷物を宅配で送りたいです。","니모츠오 타쿠하이데 오쿠리타이데스","짐을 택배로 보내고 싶어요."],["お湯が出ません。","오유가 데마센","온수가 안 나와요."]]},{"group":"긴급상황","jp":"緊急","items":[["助けてください！","타스케테 쿠다사이!","도와주세요!"],["救急車を呼んでください。","큐-큐-샤오 욘데 쿠다사이","구급차 불러 주세요."],["病院はどこですか？","뵤-인와 도코데스카?","병원이 어디예요?"],["警察を呼んでください。","케이사츠오 욘데 쿠다사이","경찰을 불러 주세요."],["財布をなくしました。","사이후오 나쿠시마시타","지갑을 잃어버렸어요."],["パスポートをなくしました。","파스포-토오 나쿠시마시타","여권을 잃어버렸어요."],["気分が悪いです。","기분가 와루이데스","몸이 안 좋아요."],["韓国語が話せる人はいますか？","칸코쿠고가 하나세루 히토와 이마스카?","한국어 할 수 있는 분 계세요?"],["これは何の薬ですか？","코레와 난노 쿠스리데스카?","이거 무슨 약이에요?"]]}];
+
+    const CAT = {
+        "음식": { em: "🍜", c1: "#8f2a23", c2: "#c2614a" },
+        "주점": { em: "🍢", c1: "#5b4a7d", c2: "#8f74ae" },
+        "쇼핑": { em: "🛍️", c1: "#2f5b8a", c2: "#5b8ec9" },
+        "관광": { em: "⛩️", c1: "#2f5d4a", c2: "#5aa285" },
+        "명소": { em: "📷", c1: "#356a6b", c2: "#63a3a4" },
+        "카페": { em: "☕", c1: "#a5763a", c2: "#d0a86a" },
+        "숙소": { em: "🛏️", c1: "#40365c", c2: "#79639e" }
+    };
+    const CAT_EMPTY = { em: "📍", c1: "#3c4a5f", c2: "#6f7f96" };
+
+    const CK_CAT = {
+        "돈키호테": { em: "🏪", c1: "#8f2a23", c2: "#c47a3d" },
+        "드럭스토어": { em: "💊", c1: "#2f5b8a", c2: "#5fa0c4" },
+        "먹거리": { em: "🍫", c1: "#7a4a2a", c2: "#b98450" },
+        "나고야 한정": { em: "🍱", c1: "#2f5d4a", c2: "#6ba88c" },
+        "편의점": { em: "🏬", c1: "#5b4a7d", c2: "#9481b8" },
+        "기념품": { em: "🎁", c1: "#96522f", c2: "#cf8a54" }
+    };
+
+    const WARD = {
+        "中村区": "나카무라구", "中区": "나카구", "東区": "히가시구", "西区": "니시구",
+        "熱田区": "아쓰타구", "千種区": "지쿠사구", "昭和区": "쇼와구", "瑞穂区": "미즈호구",
+        "名東区": "메이토구", "港区": "미나토구", "守山区": "모리야마구", "緑区": "미도리구",
+        "南区": "미나미구", "北区": "기타구", "天白区": "텐파쿠구", "中川区": "나카가와구"
+    };
+    const CLOSED = { "oden-1": "토·일·공휴일 휴무", "new-2": "화·2·4째 월 휴무" };
+
+    const GROUP_META = {
+        oden: { em: "🍢", label: "오뎅바", jp: "おでん" },
+        local: { em: "🍜", label: "로컬맛집", jp: "ローカル" },
+        izakaya: { em: "🍶", label: "이자카야", jp: "居酒屋" },
+        cafe: { em: "☕", label: "카페·스팟", jp: "カフェ" }
+    };
+
+    /* =====================================================================
+       1. 상태 · 저장소
+       ===================================================================== */
+    const appId = typeof __app_id !== "undefined" ? __app_id : "nagoya-friends-2027";
+    const firebaseConfig = {
+        apiKey: "AIzaSyC5CFEV_1Fo2OfwuxQO0P-NhIDgcd7YBUk",
+        authDomain: "nagoya-5b750.firebaseapp.com",
+        projectId: "nagoya-5b750",
+        storageBucket: "nagoya-5b750.firebasestorage.app",
+        messagingSenderId: "802388799137",
+        appId: "1:802388799137:web:ac44bc7f053d8228590ae0",
+        measurementId: "G-G0ZJJ9X16T"
+    };
+
+    const K = {
+        likes: "nagoya_ig_likes_v1",
+        saved: "nagoya_ig_saved_v1",
+        checks: "nagoya_2027_checklist_v1",
+        custom: "nagoya_2027_custom_places",
+        chat: "nagoya_2027_group_chat",
+        nick: "nagoya_2027_nick",
+        rate: "nagoya_ig_rate_v1"
+    };
+
+    const state = {
+        tab: "feed",
+        view: "feed",
+        filter: "all",
+        likes: new Set(),
+        saved: new Set(),
+        checks: new Set(),
+        custom: [],
+        chat: [],
+        ckFilter: "all",
+        phGroup: "all",
+        phIdx: 0,
+        db: null,
+        map: null,
+        mapMarkers: [],
+        mapOnlySaved: false,
+        openPlace: null
+    };
+
+    function readSet(key) {
+        try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); } catch (e) { return new Set(); }
+    }
+    function writeSet(key, set) {
+        try { localStorage.setItem(key, JSON.stringify([...set])); } catch (e) { /* noop */ }
+    }
+    function readJson(key, fallback) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+    }
+    function writeJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* noop */ }
+    }
+
+    state.likes = readSet(K.likes);
+    state.saved = readSet(K.saved);
+    state.checks = readSet(K.checks);
+    state.custom = readJson(K.custom, []);
+    state.chat = readJson(K.chat, []);
+
+    const esc = (s) => String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+    const allPlaces = () => [...PLACES, ...state.custom];
+    const placeById = (id) => allPlaces().find((p) => p.id === id);
+    const catOf = (p) => CAT[p.category] || CAT_EMPTY;
+
+    function regionOf(p) {
+        const m = (p.address || "").match(/名古屋市([^0-9０-９\s]{1,4}区)/);
+        if (m && WARD[m[1]]) return { kr: WARD[m[1]], jp: m[1] };
+        return { kr: "나고야", jp: "名古屋" };
+    }
+    function priceTag(p) {
+        const cost = (p.cost || "").split("·")[0].trim();
+        if (!cost) return "";
+        return cost.length > 18 ? cost.slice(0, 17) + "…" : cost;
+    }
+    function mapQuery(p) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.jpName || p.name) + " " + (p.address || ""))}`;
+    }
+    function dirUrl(p) {
+        return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+    }
+    function tagsOf(p) {
+        const text = `${p.name} ${p.recommend || ""} ${p.youtubeTip || ""}`;
+        const pool = [
+            ["테바사키", "#테바사키"], ["닭날개", "#테바사키"], ["히쓰마부시", "#히쓰마부시"], ["장어", "#히츠마부시"],
+            ["미소오뎅", "#미소오뎅"], ["오뎅", "#오뎅"], ["쿠시카츠", "#쿠시카츠"], ["돈키호테", "#돈키호테"],
+            ["면세", "#면세"], ["위스키", "#위스키"], ["캠핑", "#캠핑"], ["라멘", "#라멘"], ["팥", "#팥토스트"],
+            ["야경", "#야경"], ["카페", "#카페"], ["숙소", "#숙소"], ["쇼핑", "#쇼핑"], ["신궁", "#아쓰타신궁"],
+            ["정원", "#도쿠가와엔"], ["성", "#나고야성"], ["우이로", "#우이로"], ["기념품", "#기념품"]
+        ];
+        const tags = [];
+        pool.forEach(([needle, tag]) => { if (text.includes(needle) && !tags.includes(tag)) tags.push(tag); });
+        const byCat = { "음식": "#나고야맛집", "주점": "#오뎅바", "쇼핑": "#나고야쇼핑", "관광": "#나고야관광", "명소": "#인생샷", "카페": "#카페투어", "숙소": "#나고야숙소" };
+        if (byCat[p.category] && !tags.includes(byCat[p.category])) tags.push(byCat[p.category]);
+        return tags.slice(0, 5);
+    }
+
+    /* 필터 그룹 ---------------------------------------------------------- */
+    function filterList(key) {
+        const list = allPlaces();
+        switch (key) {
+            case "oden": return list.filter((p) => p.day === "oden");
+            case "local": return list.filter((p) => p.day === "local" || p.day === "extra");
+            case "izakaya": return list.filter((p) => p.category === "주점" && p.day !== "oden");
+            case "cafe": return list.filter((p) => ["카페", "명소", "관광"].includes(p.category));
+            case "custom": return list.filter((p) => String(p.day).startsWith("custom"));
+            default: return list;
+        }
+    }
+    const FILTER_LABEL = {
+        all: "전체 피드", oden: "🍢 오뎅바", local: "🍜 로컬·맛집",
+        izakaya: "🍶 이자카야", cafe: "☕ 카페·스팟", custom: "＋ 친구 추가"
+    };
+
+    /* =====================================================================
+       2. 렌더링
+       ===================================================================== */
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function mediaHtml(p, cls) {
+        const c = catOf(p);
+        const region = regionOf(p);
+        const closed = CLOSED[p.id];
+        const price = priceTag(p);
+        const img = p.image
+            ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="__imgFail(this)" />`
+            : "";
+        const chips = [
+            p.time ? `<span class="mchip"><span class="i">⏱</span>${esc(p.time)}</span>` : "",
+            price ? `<span class="mchip"><span class="i">💴</span>${esc(price)}</span>` : "",
+            closed ? `<span class="mchip closed"><span class="i">✕</span>${esc(closed)}</span>` : ""
+        ].join("");
+        return `
+            <div class="media ${cls || ""}">
+                <div class="fb" style="background:linear-gradient(145deg, ${c.c1}, ${c.c2})">
+                    <span class="em">${c.em}</span>
+                    <span class="jpn jp">${esc(p.jpName || region.jp)}</span>
+                    <span class="nm">${esc(p.name)}</span>
+                </div>
+                ${img}
+                <div class="shade"></div>
+                ${p.rating ? `<span class="rank">★ ${Number(p.rating).toFixed(1)}</span>` : ""}
+                <div class="media-chips">${chips}</div>
+            </div>`;
+    }
+
+    function actionsHtml(p, opts) {
+        const liked = state.likes.has(p.id);
+        const saved = state.saved.has(p.id);
+        return `
+            <div class="pacts">
+                <button class="pact ${liked ? "liked" : ""}" type="button" data-act="like" data-id="${esc(p.id)}" aria-label="좋아요" title="좋아요">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20.8 8.6a5.2 5.2 0 0 0-8.8-3.3 5.2 5.2 0 0 0-8.8 3.3c0 5.2 8.8 11 8.8 11s8.8-5.8 8.8-11Z"/></svg>
+                </button>
+                <button class="pact" type="button" data-act="tip" data-id="${esc(p.id)}" aria-label="피클 팁" title="피클 팁">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.6-4.1A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/></svg>
+                </button>
+                <a class="pact" href="${dirUrl(p)}" target="_blank" rel="noopener noreferrer" aria-label="출처·지도" title="구글 지도 길찾기">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1l-1.4 1.4"/><path d="M14 10.5a5 5 0 0 0-7.1 0L4.5 13a5 5 0 0 0 7.1 7.1l1.4-1.4"/></svg>
+                </a>
+                <span class="sp"></span>
+                ${opts && opts.compact ? "" : `<button class="pact" type="button" data-act="open" data-id="${esc(p.id)}" aria-label="상세 보기" title="상세 보기">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg>
+                </button>`}
+                <button class="pact ${saved ? "saved" : ""}" type="button" data-act="save" data-id="${esc(p.id)}" aria-label="찜하기" title="찜 보관함에 저장">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-4 7 4V5a2 2 0 0 0-2-2Z"/></svg>
+                </button>
+            </div>`;
+    }
+
+    function groupBadge(p) {
+        const d = String(p.day);
+        if (d.startsWith("custom")) return "친구 추가";
+        if (d === "oden") return "오뎅바";
+        if (d === "local") return "로컬";
+        if (d === "extra") return "맛집";
+        if (d === "shopping") return "쇼핑";
+        if (d === "hotel") return "숙소";
+        return "추천 스팟";
+    }
+
+    function postHtml(p) {
+        const region = regionOf(p);
+        const tags = tagsOf(p);
+        const sources = (p.sources || []).map((s) =>
+            `<a class="src-chip ${esc(s.type || "")}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join("");
+        const liked = state.likes.has(p.id);
+        return `
+        <article class="post" data-post="${esc(p.id)}">
+            <div class="post-head">
+                <div class="pav" style="background:linear-gradient(145deg, ${catOf(p).c1}, ${catOf(p).c2})">${catOf(p).em}</div>
+                <div class="pwho">
+                    <div class="pname">${esc(p.name)} ${p.sources && p.sources.length ? '<span class="vbadge" title="출처 확인됨">✓</span>' : ""}</div>
+                    <div class="psub">
+                        <a class="region" href="${mapQuery(p)}" target="_blank" rel="noopener noreferrer" title="${esc(p.address || "")}">${esc(region.kr)}</a>
+                        <span class="sep">·</span><span class="cat">${esc(p.category)}${p.jpName ? " · " + esc(p.jpName) : ""}</span>
+                        ${groupBadge(p) ? `<span class="src-badge gold">${groupBadge(p)}</span>` : ""}
+                    </div>
+                </div>
+            </div>
+            <div data-act="open" data-id="${esc(p.id)}" style="cursor:pointer">${mediaHtml(p)}</div>
+            ${actionsHtml(p)}
+            <div class="pbody">
+                <div class="plikes">${liked ? "❤️ 내가 좋아요를 눌렀어요" : '<span class="who">가장 먼저 좋아요를 눌러보세요</span>'}</div>
+                <p class="pcap"><b>${esc(p.name)}</b> <span class="rec">${esc(p.recommend || "")}</span></p>
+                ${p.youtubeTip ? `<div class="ptip"><span class="em">💡</span><span>${esc(p.youtubeTip)}</span></div>` : ""}
+                <div class="ptags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+                ${sources ? `<div class="psrc"><span class="t">출처</span>${sources}</div>` : ""}
+                <div class="paddr">
+                    <span>📍</span><span class="txt">${esc(p.address || "")}</span>
+                    <button type="button" data-act="copy-addr" data-id="${esc(p.id)}" style="margin-left:auto;font-size:9.5px;font-weight:800;color:var(--muted);flex:0 0 auto">복사</button>
+                </div>
+            </div>
+        </article>`;
+    }
+
+    function renderFeed() {
+        const list = filterList(state.filter);
+        const feed = $("#feed");
+        feed.innerHTML = list.map(postHtml).join("");
+        $("#feed-count").textContent = `${list.length}곳`;
+        const note = $("#filter-note");
+        if (state.filter !== "all") {
+            note.innerHTML = `<div class="filter-note"><span>${FILTER_LABEL[state.filter]}</span><b>${list.length}곳</b>을 모았어요<button class="x" type="button" data-act="clear-filter" aria-label="필터 해제">✕</button></div>`;
+        } else {
+            note.innerHTML = "";
+        }
+    }
+
+    function cellHtml(p) {
+        const c = catOf(p);
+        const img = p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="__imgFail(this)" />` : "";
+        const saved = state.saved.has(p.id);
+        return `
+        <button class="cell" type="button" data-act="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)} 상세 보기">
+            <div class="fb" style="background:linear-gradient(145deg, ${c.c1}, ${c.c2})"><span>${c.em}</span></div>
+            ${img}
+            <span class="cap">${esc(p.name)}</span>
+            ${saved ? `<span class="saved-dot"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-4 7 4V5a2 2 0 0 0-2-2Z"/></svg></span>` : ""}
+            <span class="ov">보기 →</span>
+        </button>`;
+    }
+
+    function renderGrid() {
+        const list = filterList(state.filter);
+        $("#grid").innerHTML = list.map(cellHtml).join("");
+        const note = $("#grid-note");
+        note.innerHTML = state.filter === "all" ? "" : `<div class="filter-note"><span>${FILTER_LABEL[state.filter]}</span><b>${list.length}곳</b><button class="x" type="button" data-act="clear-filter">✕</button></div>`;
+        if (!list.length) $("#grid").innerHTML = `<div class="grid-empty" style="grid-column:1/-1">표시할 장소가 없습니다.</div>`;
+    }
+
+    function renderStories() {
+        const counts = {
+            all: allPlaces().length,
+            oden: filterList("oden").length,
+            local: filterList("local").length,
+            izakaya: filterList("izakaya").length,
+            cafe: filterList("cafe").length
+        };
+        const firstImg = (key) => { const p = filterList(key)[0]; return p && p.image ? p.image : ""; };
+        const items = [
+            { key: "all", em: "📸", label: "전체", count: counts.all, img: firstImg("all"), mode: false },
+            { key: "oden", em: "🍢", label: "오뎅바", count: counts.oden, img: firstImg("oden"), mode: false },
+            { key: "local", em: "🍜", label: "로컬맛집", count: counts.local, img: firstImg("local"), mode: false },
+            { key: "izakaya", em: "🍶", label: "이자카야", count: counts.izakaya, img: firstImg("izakaya"), mode: false },
+            { key: "shopping", em: "🛍️", label: "필수쇼핑", count: CHECKLIST.length, img: "", mode: true },
+            { key: "cafe", em: "☕", label: "카페·스팟", count: counts.cafe, img: firstImg("cafe"), mode: false },
+            { key: "phrases", em: "🗣️", label: "여행회화", count: PHX.length, img: "", mode: true }
+        ];
+        const active = state.tab === "shopping" ? "shopping" : state.tab === "phrases" ? "phrases" : state.filter;
+        $("#stories").innerHTML = items.map((it) => `
+            <button class="story ${it.mode ? "mode" : ""} ${active === it.key ? "active" : ""}" type="button" data-story="${it.key}">
+                <span class="story-ring"><span class="inner">
+                    <span class="story-thumb" style="background:linear-gradient(145deg, #3a4a63, #1d2b45)">
+                        <span class="fb">${it.em}</span>
+                        ${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="__imgFail(this)" />` : ""}
+                    </span>
+                </span></span>
+                <span class="story-label">${it.label}</span>
+                <span class="story-count">${it.count}${it.key === "phrases" ? "문장" : it.key === "shopping" ? "종" : "곳"}</span>
+            </button>`).join("");
+    }
+
+    function renderStats() {
+        const total = allPlaces().length;
+        $("#stat-places").textContent = total;
+        $("#stat-items").textContent = CHECKLIST.length;
+        $("#stat-saved").textContent = state.saved.size;
+        const badge = $("#tab-saved-badge");
+        badge.textContent = state.saved.size;
+        badge.classList.toggle("hide", state.saved.size === 0);
+        $("#feed-count") && ( $("#feed-count").textContent = `${filterList(state.filter).length}곳` );
+    }
+
+    /* ---------------- 필수템 ---------------- */
+    function renderCkFilters() {
+        const cats = ["all", ...Object.keys(CK_CAT)];
+        const counts = (c) => c === "all" ? CHECKLIST.length : CHECKLIST.filter((i) => i.cat === c).length;
+        $("#ck-filters").innerHTML = cats.map((c) => `
+            <button class="chip ${state.ckFilter === c ? "on" : ""}" type="button" data-ck-cat="${c}">
+                ${c === "all" ? "전체" : esc(c)}<span class="n">${counts(c)}</span>
+            </button>`).join("");
+    }
+
+    function renderChecklist() {
+        const items = CHECKLIST.filter((it) => state.ckFilter === "all" || it.cat === state.ckFilter);
+        $("#ck-list").innerHTML = items.map((it) => {
+            const c = CK_CAT[it.cat] || CAT_EMPTY;
+            const done = state.checks.has(it.id);
+            const srcs = (it.src || []).map(([label, url, type]) =>
+                `<a class="src-chip ${esc(type || "")}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join("");
+            return `
+            <article class="shop-card ${done ? "done" : ""}" data-ck-row="${esc(it.id)}">
+                <div class="shop-visual" style="background:linear-gradient(135deg, ${c.c1}, ${c.c2})">
+                    <span class="em">${c.em}</span>
+                    <span class="jp">${esc(it.jp || "")}</span>
+                    <span class="cat-chip">${esc(it.cat)}</span>
+                </div>
+                <div class="shop-body">
+                    <div class="shop-name">
+                        <span class="shop-check" aria-hidden="true">✓</span>
+                        <h3>${esc(it.name)}</h3>
+                    </div>
+                    <div class="shop-price">${esc(it.price)}</div>
+                    <p class="shop-note">${esc(it.note)}</p>
+                    <div class="shop-src"><span style="font-size:9px;font-weight:800;color:var(--muted);align-self:center">출처</span>${srcs}</div>
+                </div>
+            </article>`;
+        }).join("");
+        const total = CHECKLIST.length;
+        const done = CHECKLIST.filter((it) => state.checks.has(it.id)).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        $("#ck-progress-bar").style.width = pct + "%";
+        $("#ck-progress-text").textContent = `${done} / ${total} (${pct}%)`;
+        renderCkFilters();
+        renderShopSpots();
+    }
+
+    function renderShopSpots() {
+        const spots = allPlaces().filter((p) => p.day === "shopping");
+        $("#shop-spots").innerHTML = spots.map(cellHtml).join("");
+    }
+
+    /* ---------------- 회화 ---------------- */
+    const PHX = PHRASES.flatMap((g) => g.items.map(([jp, kr, mean]) => ({ jp, kr, mean, group: g.group, gjp: g.jp })));
+    const phFiltered = () => state.phGroup === "all" ? PHX : PHX.filter((x) => x.group === state.phGroup);
+
+    function renderPhFilters() {
+        const groups = [{ g: "all", jp: "全部", label: "전체" }, ...PHRASES.map((g) => ({ g: g.group, jp: g.jp, label: g.group }))];
+        $("#ph-filters").innerHTML = groups.map((it) => {
+            const n = it.g === "all" ? PHX.length : PHX.filter((x) => x.group === it.g).length;
+            return `<button class="chip ${state.phGroup === it.g ? "on" : ""}" type="button" data-ph-group="${esc(it.g)}">${esc(it.label)}<span class="n">${n}</span></button>`;
+        }).join("");
+    }
+
+    function renderPhDeck(keepIndex) {
+        const list = phFiltered();
+        if (!keepIndex) state.phIdx = 0;
+        state.phIdx = Math.max(0, Math.min(state.phIdx, list.length - 1));
+        const cur = list[state.phIdx];
+        if (!cur) return;
+        $("#ph-jp").textContent = cur.jp;
+        $("#ph-kr").textContent = cur.kr;
+        $("#ph-mean").textContent = cur.mean;
+        $("#ph-group-label").textContent = `${cur.group} · ${cur.gjp}`;
+        $("#ph-count").textContent = `${state.phIdx + 1} / ${list.length} · ${cur.group}`;
+        const activeGroupIdx = PHRASES.findIndex((g) => g.group === (state.phGroup === "all" ? cur.group : state.phGroup));
+        $("#ph-bar").innerHTML = PHRASES.map((g, i) => `<i class="${i <= activeGroupIdx ? "on" : ""}"></i>`).join("");
+    }
+
+    function renderPhraseList() {
+        $("#ph-list").innerHTML = PHRASES.map((g) => `
+            <section>
+                <div class="ph-group-head"><span class="jp">${esc(g.jp)}</span><b>${esc(g.group)}</b><span class="line"></span><span style="font-size:10px;font-weight:800;color:var(--muted)">${g.items.length}문장</span></div>
+                <div style="display:flex;flex-direction:column;gap:5px">
+                    ${g.items.map(([jp, kr, mean]) => `
+                        <div class="ph-item">
+                            <button type="button" class="txt" data-ph-jump="${esc(jp)}" style="text-align:left;flex:1;min-width:0">
+                                <span class="j jp" style="display:block">${esc(jp)}</span>
+                                <span class="k" style="display:block">${esc(kr)}</span>
+                                <span class="m" style="display:block">${esc(mean)}</span>
+                            </button>
+                            <button class="go" type="button" data-speak="${esc(jp)}" aria-label="듣기" title="일본어로 듣기">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15.5 8.5a4.5 4.5 0 0 1 0 7"/><path d="M18.5 6a8 8 0 0 1 0 12"/></svg>
+                            </button>
+                            <button class="go" type="button" data-copy="${esc(jp)}" aria-label="복사" title="복사">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a1 1 0 0 0-1 1v9"/></svg>
+                            </button>
+                        </div>`).join("")}
+                </div>
+            </section>`).join("");
+    }
+
+    /* ---------------- 찜 보관함 ---------------- */
+    function renderSaved() {
+        const list = allPlaces().filter((p) => state.saved.has(p.id));
+        $("#saved-count").textContent = list.length;
+        $("#stat-saved").textContent = list.length;
+        $("#saved-grid").innerHTML = list.map(cellHtml).join("");
+        $("#saved-empty").innerHTML = list.length ? "" : `
+            <div class="empty">
+                <div class="em">🔖</div>
+                <h3>아직 찜한 곳이 없어요</h3>
+                <p>피드나 그리드에서 마음에 드는 장소의 <b>북마크</b>를 누르면<br />여기에 모아 둘 수 있어요. 폰과 PC가 함께 동기화됩니다.</p>
+                <button type="button" data-go="feed">피드 둘러보기</button>
+            </div>`;
+        const badge = $("#tab-saved-badge");
+        badge.textContent = list.length;
+        badge.classList.toggle("hide", list.length === 0);
+    }
+
+    function renderAll() {
+        renderFeed();
+        renderGrid();
+        renderStories();
+        renderStats();
+        renderChecklist();
+        renderPhraseList();
+        renderSaved();
+    }
+
+    /* =====================================================================
+       3. 탭 · 필터 · 화면 전환
+       ===================================================================== */
+    const TABS = { feed: "#view-feed", grid: "#view-grid", shopping: "#view-shopping", phrases: "#view-phrases", saved: "#view-saved" };
+
+    function setTab(tab, opts) {
+        state.tab = tab;
+        Object.entries(TABS).forEach(([k, sel]) => { $(sel).hidden = k !== tab; });
+        $$("#tabbar .tbtn").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+        $("#viewbar").style.display = (tab === "feed" || tab === "grid") ? "" : "none";
+        if (tab === "feed" || tab === "grid") setView(tab);
+        if (tab === "saved") renderSaved();
+        if (tab === "shopping") { renderChecklist(); }
+        if (tab === "phrases") { renderPhFilters(); renderPhDeck(true); }
+        renderStories();
+        if (!(opts && opts.keepScroll)) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setView(view) {
+        state.view = view;
+        $("#view-feed").hidden = view !== "feed";
+        $("#view-grid").hidden = view !== "grid";
+        $$(".viewbar .vbtn").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+    }
+
+    function setFilter(key) {
+        state.filter = key;
+        if (key === "shopping") { setTab("shopping"); return; }
+        if (key === "phrases") { setTab("phrases"); return; }
+        setTab(state.view || "feed");
+        renderFeed();
+        renderGrid();
+        renderStories();
+        renderStats();
+    }
+
+    /* =====================================================================
+       4. 좋아요 · 찜 · 복사
+       ===================================================================== */
+    function toggleLike(id) {
+        if (state.likes.has(id)) state.likes.delete(id); else state.likes.add(id);
+        writeSet(K.likes, state.likes);
+        renderFeed();
+    }
+
+    function toggleSaved(id) {
+        const on = !state.saved.has(id);
+        if (on) state.saved.add(id); else state.saved.delete(id);
+        writeSet(K.saved, state.saved);
+        pushBookmark(id, on);
+        renderFeed(); renderGrid(); renderStats(); renderSaved(); renderStories();
+        if (state.openPlace === id && document.querySelector("#sheet-post.open")) openPost(id, true);
+        toast(on ? "🔖 찜 보관함에 담았어요" : "찜에서 뺐어요");
+    }
+
+    function toast(msg) {
+        const box = $("#toast-box");
+        $("#toast").textContent = msg;
+        box.classList.add("on");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => box.classList.remove("on"), 2000);
+    }
+
+    function copyText(text, msg) {
+        const done = () => toast(msg || "복사했어요");
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+        } else {
+            fallbackCopy(text, done);
+        }
+    }
+    function fallbackCopy(text, done) {
+        try {
+            const ta = document.createElement("textarea");
+            ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+            document.body.removeChild(ta); done();
+        } catch (e) { toast("복사하지 못했어요"); }
+    }
+
+    function speak(text) {
+        try {
+            if (!("speechSynthesis" in window)) { toast("이 브라우저는 음성 재생을 지원하지 않아요"); return; }
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "ja-JP"; u.rate = 0.92;
+            const v = (window.speechSynthesis.getVoices() || []).find((x) => (x.lang || "").toLowerCase().startsWith("ja"));
+            if (v) u.voice = v;
+            window.speechSynthesis.speak(u);
+        } catch (e) { toast("음성을 재생하지 못했어요"); }
+    }
+
+    /* =====================================================================
+       5. 포스트 상세 시트
+       ===================================================================== */
+    function openPost(id, keepScroll) {
+        const p = placeById(id);
+        if (!p) return;
+        state.openPlace = id;
+        const region = regionOf(p);
+        const liked = state.likes.has(id);
+        const saved = state.saved.has(id);
+        const sources = (p.sources || []).map((s) =>
+            `<a class="src-chip ${esc(s.type || "")}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join(" ");
+        $("#post-content").innerHTML = `
+            ${mediaHtml(p)}
+            <div class="modal-head">
+                <div class="pav" style="background:linear-gradient(145deg, ${catOf(p).c1}, ${catOf(p).c2})">${catOf(p).em}</div>
+                <div class="pwho">
+                    <div class="modal-name">${esc(p.name)}</div>
+                    <div class="modal-jp jp">${esc(p.jpName || region.jp)}</div>
+                </div>
+                <button class="pact ${saved ? "saved" : ""}" type="button" data-act="save" data-id="${esc(p.id)}" aria-label="찜" style="margin-left:auto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-4 7 4V5a2 2 0 0 0-2-2Z"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="info-grid">
+                    <div class="info"><span>⏱ 시간 · 영업시간</span><b>${esc(p.time || "자유")}</b></div>
+                    <div class="info"><span>💴 가격대</span><b>${esc(p.cost || "현장 확인")}</b></div>
+                    ${CLOSED[p.id] ? `<div class="info wide" style="background:#fbeeea;border-color:#f0d2c9"><span style="color:#9a4a3f">✕ 휴무</span><b style="color:#8d2b22">${esc(CLOSED[p.id])}</b></div>` : ""}
+                    <div class="info"><span>📍 지역</span><b>${esc(region.kr)} · ${esc(region.jp)}</b></div>
+                    <div class="info"><span>★ 평점</span><b>${p.rating ? Number(p.rating).toFixed(1) : "—"} / 5</b></div>
+                    <div class="info wide"><span>주소</span><b>${esc(p.address || "")}</b></div>
+                </div>
+                <div class="tipbox">
+                    <h4>🍽️ 추천 메뉴·포인트</h4>
+                    <p>${esc(p.recommend || "")}</p>
+                </div>
+                <div class="tipbox" style="background:#eef3f8;border-color:#d8e3ee">
+                    <h4 style="color:#2f5b8a">💡 피클의 팁 · 영업·웨이팅</h4>
+                    <p style="color:#3b5468">${esc(p.youtubeTip || "")}</p>
+                </div>
+                ${sources ? `<div class="psrc" style="margin-top:10px"><span class="t">출처</span>${sources}</div>` : ""}
+                <div class="ptags">${tagsOf(p).map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+                <div class="modal-actions">
+                    <a class="mbtn" href="${dirUrl(p)}" target="_blank" rel="noopener noreferrer">🧭 길찾기</a>
+                    <a class="mbtn ghost" href="${mapQuery(p)}" target="_blank" rel="noopener noreferrer">⭐ 구글 리뷰</a>
+                    <button class="mbtn shu" type="button" data-act="save" data-id="${esc(p.id)}">${saved ? "🔖 찜 완료" : "🔖 찜하기"}</button>
+                </div>
+                <div class="modal-actions">
+                    <button class="mbtn ghost" type="button" data-act="map-place" data-id="${esc(p.id)}">🗺️ 지도에서 보기</button>
+                    <button class="mbtn ghost" type="button" data-act="like" data-id="${esc(p.id)}">${liked ? "❤️ 좋아요 취소" : "🤍 좋아요"}</button>
+                </div>
+            </div>`;
+        openSheet("post");
+        if (!keepScroll) { const panel = $("#post-panel"); panel.scrollTop = 0; }
+    }
+
+    function openSheet(name) {
+        const sheet = document.getElementById("sheet-" + name);
+        if (!sheet) return;
+        sheet.classList.add("open");
+        document.body.classList.add("locked");
+        if (name === "map") setTimeout(() => ensureMap(), 60);
+        if (name === "chat") setTimeout(() => { renderChat(); const b = $("#chat-body"); b.scrollTop = b.scrollHeight; }, 20);
+    }
+    function closeSheet(name) {
+        const sheet = document.getElementById("sheet-" + name);
+        if (!sheet) return;
+        sheet.classList.remove("open");
+        if (!document.querySelector(".sheet.open")) document.body.classList.remove("locked");
+    }
+    function closeAllSheets() {
+        $$(".sheet.open").forEach((s) => s.classList.remove("open"));
+        document.body.classList.remove("locked");
+    }
+
+    /* =====================================================================
+       6. 지도
+       ===================================================================== */
+    function placeIcon(p) {
+        const c = catOf(p);
+        return L.divIcon({
+            className: "pin",
+            html: `<div style="background:${c.c1};width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center"><span style="transform:rotate(45deg);font-size:12px;line-height:1">${c.em}</span></div>`,
+            iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -26]
+        });
+    }
+
+    function ensureMap() {
+        if (state.map) { state.map.invalidateSize(); return; }
+        if (typeof L === "undefined") { $("#map-note").textContent = "지도 라이브러리를 불러오지 못했습니다."; return; }
+        const el = document.getElementById("travel-map");
+        state.map = L.map(el, { center: [35.1685, 136.898], zoom: 12, zoomControl: true, scrollWheelZoom: false });
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19, attribution: "&copy; OpenStreetMap"
+        }).addTo(state.map);
+        drawMarkers();
+        setTimeout(() => state.map.invalidateSize(), 120);
+    }
+
+    function drawMarkers() {
+        if (!state.map) return;
+        state.mapMarkers.forEach((m) => state.map.removeLayer(m));
+        state.mapMarkers = [];
+        const list = state.mapOnlySaved ? allPlaces().filter((p) => state.saved.has(p.id)) : allPlaces();
+        list.forEach((p) => {
+            const m = L.marker([p.lat, p.lng], { icon: placeIcon(p), title: p.name }).addTo(state.map);
+            m.bindPopup(`<div style="font-family:Pretendard,sans-serif;min-width:130px"><b style="font-size:12px">${esc(p.name)}</b><br><span style="font-size:10px;color:#666">${esc(regionOf(p).kr)} · ${esc(p.category)}</span><br><a href="#" onclick="window.__openFromMap('${esc(p.id)}');return false;" style="font-size:11px;font-weight:700;color:#2f5b8a">상세 보기 →</a></div>`);
+            state.mapMarkers.push(m);
+        });
+        $("#map-count").textContent = `${list.length}곳${state.mapOnlySaved ? " · 찜만" : ""}`;
+    }
+
+    window.__openFromMap = function (id) {
+        closeSheet("map");
+        setTimeout(() => openPost(id), 120);
+    };
+
+    let userMarker = null;
+    function locateMe() {
+        if (typeof L === "undefined" || !state.map) { toast("지도를 먼저 열어 주세요"); return; }
+        if (!navigator.geolocation) { toast("이 브라우저에서는 위치를 쓸 수 없어요"); return; }
+        toast("현재 위치를 확인하는 중…");
+        navigator.geolocation.getCurrentPosition((pos) => {
+            const { latitude: lat, longitude: lng } = pos.coords;
+            if (!state.map) return;
+            if (userMarker) state.map.removeLayer(userMarker);
+            userMarker = L.marker([lat, lng], { icon: L.divIcon({ className: "me", html: '<div style="width:16px;height:16px;border-radius:50%;background:#2f5b8a;border:3px solid #fff;box-shadow:0 0 0 4px rgba(47,91,138,.25)"></div>', iconSize: [16, 16] }) }).addTo(state.map);
+            state.map.setView([lat, lng], 14);
+            toast("내 위치를 표시했어요");
+        }, () => toast("위치 권한이 꺼져 있어요"), { enableHighAccuracy: true, timeout: 8000 });
+    }
+
+    function fitAll() {
+        if (!state.map || !state.mapMarkers.length) return;
+        const pts = (state.mapOnlySaved ? allPlaces().filter((p) => state.saved.has(p.id)) : allPlaces()).map((p) => [p.lat, p.lng]);
+        state.map.fitBounds(L.latLngBounds(pts), { padding: [26, 26] });
+    }
+
+    function focusPlaceOnMap(id) {
+        const p = placeById(id);
+        if (!p) return;
+        closeSheet("post");
+        openSheet("map");
+        setTimeout(() => {
+            ensureMap();
+            if (state.map) { state.map.setView([p.lat, p.lng], 15); }
+            const mk = state.mapMarkers.find((m) => (m.options.title || "") === p.name);
+            if (mk) mk.openPopup();
+        }, 220);
+    }
+
+    /* 장소 검색 (OpenStreetMap Nominatim) */
+    async function searchPlace() {
+        const q = $("#add-search").value.trim();
+        const box = $("#add-results");
+        if (!q) { toast("검색할 지명을 입력해 주세요"); return; }
+        box.classList.remove("hide");
+        box.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px">검색 중…</div>`;
+        try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=jp&accept-language=ko,ja&q=${encodeURIComponent(q)}`);
+            const data = await res.json();
+            if (!Array.isArray(data) || !data.length) {
+                box.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px">결과가 없습니다. 지역명을 함께 넣어 보세요.</div>`;
+                return;
+            }
+            box.innerHTML = data.map((d, i) => `<button type="button" data-pick="${i}"><b>${esc(d.display_name.split(",")[0])}</b><span>${esc(d.display_name)}</span></button>`).join("");
+            box.querySelectorAll("[data-pick]").forEach((btn) => btn.addEventListener("click", () => {
+                const d = data[Number(btn.dataset.pick)];
+                $("#add-name").value = d.display_name.split(",")[0];
+                $("#add-address").value = d.display_name;
+                $("#add-lat").value = Number(d.lat).toFixed(6);
+                $("#add-lng").value = Number(d.lon).toFixed(6);
+                box.classList.add("hide");
+                toast("주소와 좌표를 채웠어요");
+            }));
+        } catch (e) {
+            box.innerHTML = `<div style="font-size:11px;color:#9a4a3f;padding:6px">검색 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.</div>`;
+        }
+    }
+
+    async function addPlace(e) {
+        e.preventDefault();
+        const name = $("#add-name").value.trim();
+        const address = $("#add-address").value.trim();
+        const lat = parseFloat($("#add-lat").value);
+        const lng = parseFloat($("#add-lng").value);
+        const category = $("#add-category").value;
+        const memo = $("#add-memo").value.trim();
+        if (!name || isNaN(lat) || isNaN(lng)) { toast("이름과 좌표를 확인해 주세요"); return; }
+        const data = {
+            day: "custom", dayLabel: "친구 추가장소", time: "자유 방문", category,
+            rating: 4.8, name, jpName: "", address, lat, lng,
+            cost: "현장 확인", recommend: "친구가 추가한 장소",
+            youtubeTip: memo || "직접 추가한 나고야 여행 장소", image: "",
+            createdAt: Date.now()
+        };
+        const local = { id: "custom-local-" + Date.now(), ...data };
+        if (state.db) {
+            try {
+                await addDoc(collection(state.db, "artifacts", appId, "public", "data", "shared_places"), data);
+                toast("친구들에게 공유했어요");
+            } catch (err) {
+                state.custom.unshift(local); writeJson(K.custom, state.custom);
+                renderAll();
+                toast("이 기기에 저장했어요");
+            }
+        } else {
+            state.custom.unshift(local); writeJson(K.custom, state.custom);
+            renderAll();
+            toast("이 기기에 저장했어요");
+        }
+        e.target.reset();
+        if (state.map) drawMarkers();
+        setTab("feed");
+    }
+
+    /* =====================================================================
+       7. 친구 채팅
+       ===================================================================== */
+    function renderChat() {
+        const box = $("#chat-body");
+        const nick = ($("#chat-nick").value || "여행친구").trim();
+        if (!state.chat.length) {
+            box.innerHTML = `<div class="chat-empty">아직 메시지가 없어요.<br />친구들과 여행 중인 곳을 나눠 보세요.</div>`;
+            return;
+        }
+        box.innerHTML = state.chat.map((m) => {
+            const mine = m.sender === nick;
+            const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) : "";
+            const loc = m.lat && m.lng ? `<a class="loc" href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}" target="_blank" rel="noopener noreferrer">📍 위치 열기</a>` : "";
+            return `<div class="msg ${mine ? "mine" : ""}"><span class="who">${esc(m.sender)} · ${esc(time)}</span><div class="bubble">${esc(m.text)}${loc}</div></div>`;
+        }).join("");
+    }
+
+    async function sendChat() {
+        const input = $("#chat-input");
+        const text = input.value.trim();
+        if (!text) return;
+        const sender = ($("#chat-nick").value || "여행친구").trim();
+        const data = { sender, text, lat: null, lng: null, createdAt: Date.now() };
+        input.value = "";
+        if (state.db) {
+            try { await addDoc(collection(state.db, "artifacts", appId, "public", "data", "group_chat"), data); }
+            catch (err) { state.chat.push({ id: "local-" + Date.now(), ...data }); writeJson(K.chat, state.chat); renderChat(); }
+        } else {
+            state.chat.push({ id: "local-" + Date.now(), ...data }); writeJson(K.chat, state.chat); renderChat();
+        }
+    }
+
+    /* =====================================================================
+       8. Firebase 실시간 동기화 (장소 · 채팅 · 찜)
+       ===================================================================== */
+    function setSync(mode, text) {
+        const dot = $("#sync-dot");
+        dot.classList.toggle("on", mode === "on");
+        dot.classList.toggle("off", mode !== "on");
+        $("#sync-text").textContent = text;
+    }
+
+    async function initFirebase() {
+        setSync("wait", "실시간 공유 연결 확인 중…");
+        try {
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            state.db = getFirestore(app);
+            try { await signInAnonymously(auth); } catch (e) { /* 익명 인증이 꺼져 있어도 공개 규칙이면 동작 */ }
+
+            onSnapshot(collection(state.db, "artifacts", appId, "public", "data", "shared_places"),
+                (snap) => {
+                    const list = [];
+                    snap.forEach((d) => list.push({ id: "custom-" + d.id, ...d.data() }));
+                    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    state.custom = list;
+                    writeJson(K.custom, list);
+                    renderAll();
+                    if (state.map) drawMarkers();
+                    setSync("on", "친구 실시간 공유 연결됨 · 찜 동기화 중");
+                },
+                () => setSync("off", "이 기기에만 저장 중 (공유 규칙 확인 필요)")
+            );
+
+            onSnapshot(collection(state.db, "artifacts", appId, "public", "data", "group_chat"),
+                (snap) => {
+                    const msgs = [];
+                    snap.forEach((d) => msgs.push({ id: d.id, ...d.data() }));
+                    msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    state.chat = msgs;
+                    writeJson(K.chat, msgs);
+                    renderChat();
+                    if (!document.querySelector("#sheet-chat.open")) $("#chat-badge").classList.remove("hide");
+                },
+                () => { /* 채팅은 로컬 유지 */ }
+            );
+
+            onSnapshot(collection(state.db, "artifacts", appId, "public", "data", "nagoya_bookmarks"),
+                (snap) => {
+                    snap.forEach((d) => {
+                        const v = d.data() || {};
+                        if (!v.pid) return;
+                        if (v.on === false) state.saved.delete(v.pid); else state.saved.add(v.pid);
+                    });
+                    writeSet(K.saved, state.saved);
+                    renderStats(); renderSaved();
+                    if (state.tab === "feed" || state.tab === "grid") { renderFeed(); renderGrid(); }
+                    setSync("on", "친구 실시간 공유 연결됨 · 찜 동기화 중");
+                },
+                () => setSync("on", "친구 실시간 공유 연결됨 · 찜은 이 기기에 저장")
+            );
+        } catch (e) {
+            setSync("off", "이 기기에만 저장 중 (오프라인 모드)");
+        }
+    }
+
+    async function pushBookmark(pid, on) {
+        if (!state.db) return;
+        try {
+            await setDoc(doc(state.db, "artifacts", appId, "public", "data", "nagoya_bookmarks", String(pid)), {
+                pid: String(pid), on: !!on, ts: Date.now(), by: ($("#chat-nick").value || "").trim()
+            }, { merge: true });
+        } catch (e) { /* 로컬 저장으로 충분 */ }
+    }
+
+    /* =====================================================================
+       9. 이벤트
+       ===================================================================== */
+    document.addEventListener("click", (e) => {
+        const story = e.target.closest("[data-story]");
+        if (story) { setFilter(story.dataset.story); return; }
+
+        const vbtn = e.target.closest("[data-view]");
+        if (vbtn) { setView(vbtn.dataset.view); renderFeed(); renderGrid(); return; }
+
+        const tab = e.target.closest("[data-tab]");
+        if (tab) { setTab(tab.dataset.tab); return; }
+
+        const go = e.target.closest("[data-go]");
+        if (go) { setFilter("all"); setTab(go.dataset.go); return; }
+
+        const act = e.target.closest("[data-act]");
+        if (act) {
+            const id = act.dataset.id;
+            if (act.dataset.act === "like") { e.preventDefault(); toggleLike(id); return; }
+            if (act.dataset.act === "save") { e.preventDefault(); e.stopPropagation(); toggleSaved(id); return; }
+            if (act.dataset.act === "tip") { openPost(id); return; }
+            if (act.dataset.act === "open") { openPost(id); return; }
+            if (act.dataset.act === "map-place") { focusPlaceOnMap(id); return; }
+            if (act.dataset.act === "clear-filter") { setFilter("all"); return; }
+            if (act.dataset.act === "copy-addr") {
+                const p = placeById(id); if (p) copyText(p.address || p.name, "주소를 복사했어요"); return;
+            }
+        }
+
+        const ckCat = e.target.closest("[data-ck-cat]");
+        if (ckCat) { state.ckFilter = ckCat.dataset.ckCat; renderChecklist(); return; }
+
+        const ckRow = e.target.closest("[data-ck-row]");
+        if (ckRow) {
+            if (e.target.closest("a")) return;
+            const id = ckRow.dataset.ckRow;
+            if (state.checks.has(id)) state.checks.delete(id); else state.checks.add(id);
+            writeSet(K.checks, state.checks);
+            renderChecklist();
+            return;
+        }
+
+        const phGroup = e.target.closest("[data-ph-group]");
+        if (phGroup) { state.phGroup = phGroup.dataset.phGroup; state.phIdx = 0; renderPhFilters(); renderPhDeck(true); return; }
+
+        const phStep = e.target.closest("[data-ph]");
+        if (phStep) {
+            const list = phFiltered();
+            state.phIdx = (state.phIdx + (phStep.dataset.ph === "next" ? 1 : -1) + list.length) % list.length;
+            renderPhDeck(true);
+            return;
+        }
+        const phJump = e.target.closest("[data-ph-jump]");
+        if (phJump) {
+            const idx = PHX.findIndex((x) => x.jp === phJump.dataset.phJump);
+            if (idx >= 0) {
+                const cur = PHX[idx];
+                if (state.phGroup !== "all" && cur.group !== state.phGroup) { state.phGroup = "all"; renderPhFilters(); }
+                const list = phFiltered();
+                state.phIdx = Math.max(0, list.findIndex((x) => x.jp === cur.jp));
+                renderPhDeck(true);
+                document.querySelector("#ph-story").scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            return;
+        }
+        const speakBtn = e.target.closest("[data-speak]");
+        if (speakBtn) { speak(speakBtn.dataset.speak); return; }
+        const copyBtn = e.target.closest("[data-copy]");
+        if (copyBtn) { copyText(copyBtn.dataset.copy, "일본어 문장을 복사했어요"); return; }
+
+        const close = e.target.closest("[data-close]");
+        if (close) { closeSheet(close.dataset.close); return; }
+        if (e.target.classList.contains("sheet")) { closeAllSheets(); return; }
+
+        const yen = e.target.closest("[data-yen]");
+        if (yen) { addYen(Number(yen.dataset.yen)); return; }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAllSheets();
+        if (document.querySelector("#sheet-post.open")) return;
+        if (state.tab === "phrases") {
+            if (e.key === "ArrowRight") { const l = phFiltered(); state.phIdx = (state.phIdx + 1) % l.length; renderPhDeck(true); }
+            if (e.key === "ArrowLeft") { const l = phFiltered(); state.phIdx = (state.phIdx - 1 + l.length) % l.length; renderPhDeck(true); }
+        }
+    });
+
+    // 스와이프로 회화 카드 넘기기
+    (function bindSwipe() {
+        let x0 = null;
+        const el = $("#ph-story");
+        el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        el.addEventListener("touchend", (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            x0 = null;
+            if (Math.abs(dx) < 40) return;
+            const l = phFiltered();
+            state.phIdx = (state.phIdx + (dx < 0 ? 1 : -1) + l.length) % l.length;
+            renderPhDeck(true);
+        }, { passive: true });
+    })();
+
+    /* 엔화 계산기 */
+    function calc() {
+        const yen = parseFloat($("#calc-yen").value) || 0;
+        const rate = parseFloat($("#calc-rate").value) || 930;
+        const krw = Math.round((yen / 100) * rate);
+        $("#calc-krw").textContent = krw.toLocaleString("ko-KR") + "원";
+        $("#calc-split").textContent = Math.round(krw / 4).toLocaleString("ko-KR") + "원";
+    }
+    function addYen(n) {
+        const el = $("#calc-yen");
+        el.value = n === 0 ? "" : (parseFloat(el.value) || 0) + n;
+        calc();
+    }
+    $("#calc-yen").addEventListener("input", calc);
+    $("#calc-rate").addEventListener("input", () => { try { localStorage.setItem(K.rate, $("#calc-rate").value); } catch (e) {} calc(); });
+    (function initRate() {
+        const saved = readJson(K.rate, null);
+        if (saved) $("#calc-rate").value = saved;
+        calc();
+    })();
+
+    $("#ck-reset").addEventListener("click", () => {
+        state.checks.clear(); writeSet(K.checks, state.checks); renderChecklist(); toast("필수템 체크를 초기화했어요");
+    });
+
+    $("#ph-copy").addEventListener("click", () => { const c = phFiltered()[state.phIdx]; if (c) copyText(c.jp, "일본어 문장을 복사했어요"); });
+    $("#ph-speak").addEventListener("click", () => { const c = phFiltered()[state.phIdx]; if (c) speak(c.jp); });
+
+    $("#btn-map").addEventListener("click", () => openSheet("map"));
+    $("#btn-map2").addEventListener("click", () => openSheet("map"));
+    $("#btn-chat").addEventListener("click", () => { $("#chat-badge").classList.add("hide"); openSheet("chat"); });
+    $("#map-fit").addEventListener("click", fitAll);
+    $("#map-me").addEventListener("click", locateMe);
+    $("#map-saved-only").addEventListener("click", () => {
+        state.mapOnlySaved = !state.mapOnlySaved;
+        $("#map-saved-only").textContent = state.mapOnlySaved ? "🗺️ 전체 보기" : "🔖 찜한 곳만";
+        drawMarkers(); fitAll();
+        if (state.mapOnlySaved && !state.saved.size) toast("찜한 곳이 아직 없어요");
+    });
+    $("#saved-map").addEventListener("click", () => {
+        state.mapOnlySaved = true;
+        $("#map-saved-only").textContent = "🗺️ 전체 보기";
+        openSheet("map");
+        setTimeout(() => { drawMarkers(); fitAll(); }, 260);
+    });
+
+    $("#add-search-btn").addEventListener("click", searchPlace);
+    $("#add-search").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); searchPlace(); } });
+    $("#add-form").addEventListener("submit", addPlace);
+
+    $("#chat-send").addEventListener("click", sendChat);
+    $("#chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendChat(); } });
+    $("#chat-nick").addEventListener("input", () => { try { localStorage.setItem(K.nick, $("#chat-nick").value); } catch (e) {} renderChat(); });
+    (function initNick() {
+        const n = localStorage.getItem(K.nick);
+        if (n) $("#chat-nick").value = n;
+    })();
+
+    /* =====================================================================
+       10. 시작
+       ===================================================================== */
+    (function boot() {
+        // 프로필 아바타 (첫 장소 사진, 실패 시 名 이니셜)
+        const first = PLACES.find((p) => p.image);
+        if (first) {
+            const img = $("#profile-img");
+            img.src = first.image;
+            img.onerror = () => { img.style.display = "none"; };
+            img.onload = () => { $("#profile-initial").style.display = "none"; };
+        } else {
+            $("#profile-img").style.display = "none";
+        }
+        const setTopVar = () => document.documentElement.style.setProperty("--topbar-h", $(".topbar").offsetHeight + "px");
+        setTopVar();
+        window.addEventListener("resize", setTopVar);
+        $("#ph-total").textContent = PHX.length;
+        $("#shop-total").textContent = CHECKLIST.length;
+        renderAll();
+        renderPhFilters();
+        renderPhDeck();
+        setTab("feed", { keepScroll: true });
+        initFirebase();
+    })();
+</script>
+</body>
+</html>
+
+</html>

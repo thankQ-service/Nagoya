@@ -19,7 +19,7 @@
             var f = document.getElementById("v");
             f.style.width = w + "px";
             f.style.height = h + "px";
-            f.src = "./?s=" + Date.now() + (t ? "#" + t : "");
+            setTimeout(function () { f.src = "./?s=" + Date.now() + (t ? "#" + t : ""); }, 9000);
             f.addEventListener("load", function () {
                 try {
                     var d = f.contentDocument;

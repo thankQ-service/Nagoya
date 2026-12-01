@@ -79,7 +79,7 @@
             position: relative;
             background-color: var(--ai);
             background-image:
-                linear-gradient(rgba(15, 24, 41, 0.62), rgba(15, 24, 41, 0.82)),
+                linear-gradient(rgba(13, 21, 37, 0.74), rgba(13, 21, 37, 0.9)),
                 url('https://i.postimg.cc/CMPv8x1s/unnamed.png');
             background-size: cover;
             background-position: center;
@@ -428,7 +428,7 @@
                     <span class="text-[9px] tracking-[0.24em] text-[#b08d4f] jp">旅程 / 名古屋</span>
                 </div>
 
-                <div id="day-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <div id="day-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible">
                     <button type="button" data-day="all" class="day-btn chip">전체</button>
                     <button type="button" data-day="1" class="day-btn chip">1일차 (14일)</button>
                     <button type="button" data-day="2" class="day-btn chip">2일차 (15일)</button>
@@ -443,7 +443,7 @@
                 </div>
 
                 <!-- 카테고리 필터 버튼 -->
-                <div id="category-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-[#b08d4f]/25">
+                <div id="category-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-[#b08d4f]/25 sm:flex-wrap sm:overflow-visible">
                     <button type="button" data-cat="all" class="cat-btn chip">전체 분류</button>
                     <button type="button" data-cat="음식" class="cat-btn chip">음식</button>
                     <button type="button" data-cat="카페" class="cat-btn chip">카페</button>
@@ -769,7 +769,7 @@
                     <span id="ck-progress-text" class="text-[11px] font-extrabold text-[#16233c] whitespace-nowrap">0 / 0</span>
                     <button id="ck-reset" type="button" class="chip" style="padding:0.3rem 0.5rem;font-size:0.62rem">초기화</button>
                 </div>
-                <div id="ck-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                <div id="ck-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 sm:flex-wrap sm:overflow-visible">
                     <button type="button" data-ck="all" class="ck-btn chip chip-on">전체</button>
                     <button type="button" data-ck="돈키호테" class="ck-btn chip">돈키호테</button>
                     <button type="button" data-ck="드럭스토어" class="ck-btn chip">드럭스토어</button>
@@ -813,7 +813,7 @@
                     화면을 그대로 직원에게 보여줘도 되고, 문장 카드를 누르면 <b>일본어가 복사</b>됩니다.
                     발음은 한국어로 읽은 소리, 아래는 뜻입니다.
                 </p>
-                <div id="ph-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <div id="ph-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible">
                     <button type="button" data-ph="all" class="ph-btn chip chip-on">전체</button>
                     <button type="button" data-ph="오뎅바·이자카야" class="ph-btn chip">오뎅바·이자카야</button>
                     <button type="button" data-ph="식당·웨이팅·결제" class="ph-btn chip">식당·웨이팅·결제</button>
